@@ -1,7 +1,7 @@
 """
 core/memory_cortex.py
 =====================
-Brahma AI - Long-Term Episodic Semantic Memory & Habit Cortex.
+Carbon AI - Long-Term Episodic Semantic Memory & Habit Cortex.
 
 Provides JARVIS-level continuity across sessions:
 1. Persistent episodic & factual memory (stored in SQLite with WAL mode).
@@ -46,7 +46,7 @@ STOPWORDS: Set[str] = {
     "wasn't", "we", "we'd", "we'll", "we're", "we've", "were", "weren't", "what", "what's", "when", "when's",
     "where", "where's", "which", "while", "who", "who's", "whom", "why", "why's", "with", "won't", "would",
     "wouldn't", "you", "you'd", "you'll", "you're", "you've", "your", "yours", "yourself", "yourselves",
-    "please", "brahma", "hey", "can", "could", "would", "like"
+    "please", "carbon", "hey", "can", "could", "would", "like"
 }
 
 FACT_HARVEST_PATTERNS = [

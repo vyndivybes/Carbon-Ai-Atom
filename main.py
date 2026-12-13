@@ -52,7 +52,7 @@ except Exception:
 import sounddevice as sd
 from google import genai
 from google.genai import types
-from ui import BrahmaUI
+from ui import CarbonUI
 from memory.memory_manager import (
     load_memory, update_memory, format_memory_for_prompt,
     should_extract_memory, extract_memory, auto_learn_interaction
@@ -74,7 +74,7 @@ from actions.file_controller   import file_controller
 from actions.office_builder     import create_presentation, create_spreadsheet
 from actions.docx_tools        import word_document
 from actions.pdf_tools         import create_pdf
-from actions.brahma_connect    import (
+from actions.carbon_connect    import (
     connect_list_devices,
     connect_get_device,
     connect_get_capabilities,
@@ -107,9 +107,9 @@ except ImportError:
         start_ig_daemon = None
 
 try:
-    from brahma_connect.service import get_service as get_brahma_connect_service
+    from carbon_connect.service import get_service as get_carbon_connect_service
 except Exception:
-    get_brahma_connect_service = None
+    get_carbon_connect_service = None
 
 
 def get_base_dir():
@@ -121,7 +121,7 @@ def get_base_dir():
 BASE_DIR        = get_base_dir()
 API_CONFIG_PATH = get_user_data_dir() / "config" / "api_keys.json"
 PROMPT_PATH     = BASE_DIR / "core" / "prompt.txt"
-STARTUP_LOG     = Path(os.environ.get("LOCALAPPDATA", str(BASE_DIR))) / "Brahma Evo" / "startup.log"
+STARTUP_LOG     = Path(os.environ.get("LOCALAPPDATA", str(BASE_DIR))) / "Carbon Atom" / "startup.log"
 LIVE_MODEL          = "models/gemini-2.5-flash-native-audio-latest"
 CHANNELS            = 1
 SEND_SAMPLE_RATE    = 16000
@@ -170,9 +170,9 @@ def _ensure_desktop_shortcut() -> None:
             desktop_dir = Path(os.path.expanduser("~")) / "Desktop"
             
         desktop_dir.mkdir(parents=True, exist_ok=True)
-        shortcut_path = desktop_dir / "Brahma Evo.lnk"
+        shortcut_path = desktop_dir / "Carbon Atom.lnk"
         script_path = BASE_DIR / "main.py"
-        icon_path = BASE_DIR / "assets" / "Brahma_Lite_Logo.ico"
+        icon_path = BASE_DIR / "assets" / "Carbon_Lite_Logo.ico"
 
         if not icon_path.exists():
             icon_path = None
@@ -203,7 +203,7 @@ def _ensure_desktop_shortcut() -> None:
             f"$Shortcut.Arguments = '{_ps_escape(shortcut_args)}'",
             f"$Shortcut.WorkingDirectory = '{_ps_escape(str(BASE_DIR))}'",
             "$Shortcut.WindowStyle = 1",
-            "$Shortcut.Description = 'Launch Brahma Evo'",
+            "$Shortcut.Description = 'Launch Carbon Atom'",
             f"if ('{_ps_escape(icon_value)}') {{ $Shortcut.IconLocation = '{_ps_escape(icon_value)},0' }}",
             "$Shortcut.Save()",
         ])
@@ -226,7 +226,7 @@ def _load_system_prompt() -> str:
         base_prompt = PROMPT_PATH.read_text(encoding="utf-8")
     except Exception:
         base_prompt = (
-            "You are Brahma Evo, a calm, direct, and professional AI assistant. "
+            "You are Carbon Atom, a calm, direct, and professional AI assistant. "
             "Be concise, direct, and always use the provided tools to complete tasks. "
             "Never simulate or guess results — always call the appropriate tool. "
             "If the user asks to create, build, launch, or open a website, always use the selected workspace folder."
@@ -234,7 +234,7 @@ def _load_system_prompt() -> str:
         
     try:
         from core.identity import identity
-        ast_name = identity.get_assistant_name() or "Brahma Evo"
+        ast_name = identity.get_assistant_name() or "Carbon Atom"
         own_name = identity.get_owner_name() or "the user"
         role = identity.get_owner_role()
         mode = identity.get_behavior_mode()
@@ -288,7 +288,7 @@ def _speak_daily_briefing(ui=None, speak=None) -> None:
         data, narrative = compile_unified_briefing()
         if ui:
             ui.show_daily_briefing(data)
-            ui.write_log(f"Brahma Evo: {narrative}")
+            ui.write_log(f"Carbon Atom: {narrative}")
         (speak or speak_native)(narrative)
     except Exception as e:
         print(f"[DailyBriefing] Error: {e}")
@@ -323,7 +323,7 @@ def _gemini_text_reply(prompt: str) -> str:
         http_options={"api_version": "v1beta"},
     )
     system_prompt = (
-        "You are Brahma Evo, a concise, helpful desktop assistant. "
+        "You are Carbon Atom, a concise, helpful desktop assistant. "
         "Reply naturally and briefly. Do not mention internal implementation details."
     )
     response = client.models.generate_content(
@@ -336,7 +336,7 @@ def _gemini_text_reply(prompt: str) -> str:
 
 def _ig_gemini_reply(username: str, text: str) -> str:
     system_prompt = (
-        "You are Brahma Evo, an AI personal assistant acting on behalf of your user. "
+        "You are Carbon Atom, an AI personal assistant acting on behalf of your user. "
         "You have taken over their Instagram chat with the user's permission. "
         "Reply naturally, briefly, and conversationally to the incoming message. "
         "Do not sound like a bot. Keep your replies under 2 sentences."
@@ -369,7 +369,7 @@ def _ig_gemini_reply(username: str, text: str) -> str:
 
 def _clipboard_gemini_reply(text: str) -> str:
     system_prompt = (
-        "You are Brahma Evo, a witty and helpful AI assistant. "
+        "You are Carbon Atom, a witty and helpful AI assistant. "
         "The user just copied the following text to their clipboard. "
         "Make a very short, interesting, or helpful 1-sentence comment or question about it. "
         "Do not offer to 'help' or ask 'how can I help'. Just make a standalone witty observation or summary."
@@ -590,10 +590,10 @@ def _wakeword_detected(text: str) -> bool:
     if not words:
         return False
     phrases = (
-        "brahma evo",
-        "hey brahma evo",
-        "hi brahma evo",
-        "hello brahma evo",
+        "carbon atom",
+        "hey carbon atom",
+        "hi carbon atom",
+        "hello carbon atom",
         "hey",
         "hi",
         "hello",
@@ -601,7 +601,7 @@ def _wakeword_detected(text: str) -> bool:
     compact = " ".join(words)
     if compact in phrases or any(p in compact for p in phrases):
         return True
-    return any(word in {"brahma evo", "hey", "hi", "hello"} for word in words)
+    return any(word in {"carbon atom", "hey", "hi", "hello"} for word in words)
 
 
 def _build_task_plan(text: str) -> list[str]:
@@ -665,11 +665,11 @@ def _build_task_plan(text: str) -> list[str]:
 
 _last_memory_input = ""
 
-def _update_memory_async(user_text: str, brahma_text: str) -> None:
+def _update_memory_async(user_text: str, carbon_text: str) -> None:
     global _last_memory_input
 
     user_text   = (user_text   or "").strip()
-    brahma_text = (brahma_text or "").strip()
+    carbon_text = (carbon_text or "").strip()
 
     if len(user_text) < 4 or user_text == _last_memory_input:
         return
@@ -677,7 +677,7 @@ def _update_memory_async(user_text: str, brahma_text: str) -> None:
 
     # Fast deterministic heuristic extraction (Pillar 5 - Living Knowledge Graph)
     try:
-        learned = auto_learn_interaction(user_text, brahma_text)
+        learned = auto_learn_interaction(user_text, carbon_text)
         if learned:
             print(f"[Memory] 🧠 Auto-learned: {list(learned.keys())}")
     except Exception as exc:
@@ -685,9 +685,9 @@ def _update_memory_async(user_text: str, brahma_text: str) -> None:
 
     try:
         api_key = _get_api_key()
-        if not should_extract_memory(user_text, brahma_text, api_key):
+        if not should_extract_memory(user_text, carbon_text, api_key):
             return
-        data = extract_memory(user_text, brahma_text, api_key)
+        data = extract_memory(user_text, carbon_text, api_key)
         if data:
             update_memory(data)
             print(f"[Memory] ✅ {list(data.keys())}")
@@ -1154,7 +1154,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "connect_list_devices",
         "description": (
-            "Lists devices connected to Brahma Connect. Use when the user asks what devices are connected, "
+            "Lists devices connected to Carbon Connect. Use when the user asks what devices are connected, "
             "what is online, or wants a simple inventory of paired devices."
         ),
         "parameters": {
@@ -1202,7 +1202,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "connect_execute",
         "description": (
-            "Routes a Brahma Connect command to a paired device through the gateway. "
+            "Routes a Carbon Connect command to a paired device through the gateway. "
             "Use for actions such as launch_app, open_url, get_battery, capture_screen, take_photo, "
             "clipboard_get, clipboard_set, send_file, receive_file, media_play, media_pause, volume_set, "
             "notification_list, get_device_info, close_app, mouse_move, keyboard_type, unlock_phone, file_list, file_read, file_write, file_delete."
@@ -1236,7 +1236,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "connect_pair_device",
         "description": (
-            "Creates or approves Brahma Connect pairing. Use to generate a QR code / pairing code for a new device, "
+            "Creates or approves Carbon Connect pairing. Use to generate a QR code / pairing code for a new device, "
             "or to approve a pending pairing request."
         ),
         "parameters": {
@@ -1252,7 +1252,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "connect_disconnect_device",
         "description": (
-            "Disconnects a device from Brahma Connect and marks it offline. "
+            "Disconnects a device from Carbon Connect and marks it offline. "
             "Use when the user asks to disconnect, log out, or stop a paired device."
         ),
         "parameters": {
@@ -1271,9 +1271,9 @@ TOOL_DECLARATIONS = [
     {
         "name": "open_embedded_browser",
         "description": (
-            "Opens a website inside Brahma AI Evo's built-in QtWebEngine browser window. "
+            "Opens a website inside Carbon AI Atom's built-in QtWebEngine browser window. "
             "Use this for simple requests such as 'open YouTube', 'visit example.com', "
-            "or 'show this website inside Brahma'. This is not browser automation. "
+            "or 'show this website inside Carbon'. This is not browser automation. "
             "Only HTTP and HTTPS website addresses are supported."
         ),
         "parameters": {
@@ -1518,7 +1518,7 @@ TOOL_DECLARATIONS = [
         "name": "presentation_builder",
         "description": (
             "Creates editable PowerPoint presentations (.pptx) from a structured slide outline. "
-            "Brahma Evo automatically infers the best visual style from the topic, searches for a matching online template when available, "
+            "Carbon Atom automatically infers the best visual style from the topic, searches for a matching online template when available, "
             "reuses cached templates, and falls back to the built-in designer if no suitable template is found. "
             "Use when the user asks for a deck, slideshow, presentation, pitch deck, or report slides."
         ),
@@ -1529,7 +1529,7 @@ TOOL_DECLARATIONS = [
                 "subtitle": {"type": "STRING", "description": "Optional subtitle or audience line"},
                 "theme": {
                     "type": "STRING",
-                    "description": "Optional presentation theme or visual direction such as neon, corporate, luxury, academic, sunset, or creative. If omitted, Brahma Evo infers the best style automatically."
+                    "description": "Optional presentation theme or visual direction such as neon, corporate, luxury, academic, sunset, or creative. If omitted, Carbon Atom infers the best style automatically."
                 },
                 "outline": {
                     "type": "STRING",
@@ -1685,11 +1685,11 @@ TOOL_DECLARATIONS = [
         }
     },
     {
-        "name": "shutdown_brahma",
+        "name": "shutdown_carbon",
         "description": (
             "Shuts down the assistant completely. "
         "Call this when the user expresses intent to end the conversation, "
-        "close the assistant, say goodbye, or stop Brahma Evo. "
+        "close the assistant, say goodbye, or stop Carbon Atom. "
         "The user can say this in ANY language."
     ),
     "parameters": {
@@ -1966,7 +1966,7 @@ TOOL_DECLARATIONS = [
     },
     {
         "name": "geospatial_globe",
-        "description": "Opens Brahma's interactive 3D map for routes, live aircraft, weather, earthquakes, nearby places, and ISS tracking.",
+        "description": "Opens Carbon's interactive 3D map for routes, live aircraft, weather, earthquakes, nearby places, and ISS tracking.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
@@ -1983,7 +1983,7 @@ TOOL_DECLARATIONS = [
     },
     {
         "name": "call_screening",
-        "description": "Screens an incoming call with Brahma as an AI attendant. Answering always waits for the user to confirm on the Echo HUD.",
+        "description": "Screens an incoming call with Carbon as an AI attendant. Answering always waits for the user to confirm on the Echo HUD.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
@@ -2009,7 +2009,7 @@ TOOL_DECLARATIONS = [
     },
     {
         "name": "dynamic_skill",
-        "description": "Lists and runs installed Brahma skills, including stock, crypto, cricket, speed-test, and ISS examples. Running a skill requires user confirmation.",
+        "description": "Lists and runs installed Carbon skills, including stock, crypto, cricket, speed-test, and ISS examples. Running a skill requires user confirmation.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
@@ -2321,7 +2321,7 @@ TOOL_DECLARATIONS = [
     },
     {
         "name": "skill_install",
-        "description": "Install a new markdown skill into Brahma's skills/ library, allowing Brahma to perpetually learn new procedures and protocols from the internet or user.",
+        "description": "Install a new markdown skill into Carbon's skills/ library, allowing Carbon to perpetually learn new procedures and protocols from the internet or user.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
@@ -2333,7 +2333,7 @@ TOOL_DECLARATIONS = [
     },
     {
         "name": "skill_list",
-        "description": "List all installed community and markdown skills available in Brahma.",
+        "description": "List all installed community and markdown skills available in Carbon.",
         "parameters": {
             "type": "OBJECT",
             "properties": {}
@@ -2374,9 +2374,9 @@ TOOL_DECLARATIONS = [
 ]
 
 
-class BrahmaLive:
+class CarbonLive:
 
-    def __init__(self, ui: BrahmaUI, dashboard=None, dashboard_started: bool = False, enable_dashboard: bool = True):
+    def __init__(self, ui: CarbonUI, dashboard=None, dashboard_started: bool = False, enable_dashboard: bool = True):
         self.ui             = ui
         self._smart_home    = SmartHomeService()
         self.session        = None
@@ -2447,7 +2447,7 @@ class BrahmaLive:
             from core.live_voice_engine import LiveVoiceEngine
             _lve = LiveVoiceEngine.get_instance()
             _lve.on_user_transcript = lambda txt, interim: self.ui.set_live_subtitles("YOU", txt, interim)
-            _lve.on_ai_transcript = lambda txt, interim: self.ui.set_live_subtitles("BRAHMA", txt, interim)
+            _lve.on_ai_transcript = lambda txt, interim: self.ui.set_live_subtitles("CARBON", txt, interim)
         except Exception:
             pass
 
@@ -2641,7 +2641,7 @@ class BrahmaLive:
         if skill_goal is not None:
             if not skill_goal:
                 prompt = "What should the new skill or feature do?"
-                self.ui.write_log(f"Brahma Evo: {prompt}")
+                self.ui.write_log(f"Carbon Atom: {prompt}")
                 self.speak(prompt)
                 return
 
@@ -2696,7 +2696,7 @@ class BrahmaLive:
             if not recipient:
                 self._email_step = 0
                 prompt = "Who would you like to send the email to?"
-                self.ui.write_log(f"Brahma Evo: {prompt}")
+                self.ui.write_log(f"Carbon Atom: {prompt}")
                 self.speak(prompt)
                 try:
                     self.ui.update_task_workspace(
@@ -2709,7 +2709,7 @@ class BrahmaLive:
             else:
                 self._email_step = 1
                 prompt = "Which email app would you like to use? (Gmail, default mail app, etc.)"
-                self.ui.write_log(f"Brahma Evo: {prompt}")
+                self.ui.write_log(f"Carbon Atom: {prompt}")
                 self.speak(prompt)
                 try:
                     self.ui.update_task_workspace(
@@ -2757,10 +2757,10 @@ class BrahmaLive:
             devices = self._smart_home.list_devices()
             routed_text_home = sd_mgr.route_command(text, devices)
             if routed_text_home != text:
-                print(f"[BRAHMA EVO] Redirection: '{text}' -> '{routed_text_home}'")
+                print(f"[CARBON ATOM] Redirection: '{text}' -> '{routed_text_home}'")
                 text = routed_text_home
         except Exception as e:
-            print(f"[BRAHMA EVO] Redirection error: {e}")
+            print(f"[CARBON ATOM] Redirection error: {e}")
 
         # =========================================================================
         # 3-TIER INTELLIGENT INTENT DISPATCHER
@@ -2774,7 +2774,7 @@ class BrahmaLive:
 
             connected_devices = []
             try:
-                from actions.brahma_connect import connect_list_devices
+                from actions.carbon_connect import connect_list_devices
                 dev_res = json.loads(connect_list_devices(parameters={}, player=self.ui))
                 connected_devices = dev_res.get("devices", [])
             except Exception:
@@ -2840,14 +2840,14 @@ class BrahmaLive:
                     return
 
             if intent_res.intent == "mobile_connect" and source != "instagram":
-                if self._handle_brahma_connect_command(text, source=source or "local", parsed_intent=intent_res):
+                if self._handle_carbon_connect_command(text, source=source or "local", parsed_intent=intent_res):
                     return
 
             if intent_res.intent == "vision":
                 vision_angle = intent_res.parameters.get("angle", "camera" if "cam" in intent_res.action else "screen")
                 workspace_title = "Webcam Inspection" if vision_angle == "camera" else "Screen Analysis"
                 status_text = "Checking camera..." if vision_angle == "camera" else "Scanning screen..."
-                output_text = "Brahma Evo is inspecting your camera..." if vision_angle == "camera" else "Brahma Evo is inspecting your screen..."
+                output_text = "Carbon Atom is inspecting your camera..." if vision_angle == "camera" else "Carbon Atom is inspecting your screen..."
                 
                 try:
                     self.ui.update_task_workspace(
@@ -3156,7 +3156,7 @@ class BrahmaLive:
                         )
                         self.ui.write_log(res)
                         if hasattr(self.ui, "update_task_workspace"):
-                            self.ui.update_task_workspace(status="Render Complete", output="Saved to Desktop/Brahma_Images", percent=100)
+                            self.ui.update_task_workspace(status="Render Complete", output="Saved to Desktop/Carbon_Images", percent=100)
                     except Exception as exc:
                         self.ui.write_log(f"ERR: Image generation failed: {exc}")
                         self.speak(f"Image generation encountered an error: {exc}")
@@ -3403,7 +3403,7 @@ class BrahmaLive:
                                 self.ui.begin_task_workspace(
                                     "NetSentinel: Zero-Touch Mesh Sync",
                                     [
-                                        "Broadcast Brahma Online beacon across subnet",
+                                        "Broadcast Carbon Online beacon across subnet",
                                         "Probe SSDP, Cast & UPnP services on LAN endpoints",
                                         "Establish zero-install device telemetry mesh",
                                         "Synchronize Radar HUD device status"
@@ -3411,7 +3411,7 @@ class BrahmaLive:
                                     source=source or "local"
                                 )
 
-                            c_res = sentinel.connect_all_devices("Brahma AI Online // Node Linked")
+                            c_res = sentinel.connect_all_devices("Carbon AI Online // Node Linked")
                             linked_devs = c_res.get("total_devices_linked", 0)
 
                             # Push updated linked devices to Radar HUD
@@ -3470,7 +3470,7 @@ class BrahmaLive:
 
             if intent_res.intent == "space_cleaner":
                 sc_action = str(intent_res.action or "open_sentinel").lower()
-                self.speak(intent_res.voice_ack or "Initializing Brahma Storage Sentinel...")
+                self.speak(intent_res.voice_ack or "Initializing Carbon Storage Sentinel...")
 
                 def _run_space_cleaner():
                     try:
@@ -3529,7 +3529,7 @@ class BrahmaLive:
                     try:
                         from actions.office_generator import generate_presentation_from_prompt
                         res = generate_presentation_from_prompt(presentation_topic, player=self.ui, speak=self.speak)
-                        self.ui.write_log(f"[BrahmaOffice] {res}")
+                        self.ui.write_log(f"[CarbonOffice] {res}")
                         if hasattr(self.ui, "update_task_workspace"):
                             self.ui.update_task_workspace(status="Presentation Completed", output=res, percent=100)
                         self.speak("Your presentation has been created and saved to Desktop, sir.")
@@ -3554,7 +3554,7 @@ class BrahmaLive:
                     try:
                         from actions.office_generator import generate_spreadsheet_from_prompt
                         res = generate_spreadsheet_from_prompt(sheet_topic, player=self.ui, speak=self.speak)
-                        self.ui.write_log(f"[BrahmaOffice] {res}")
+                        self.ui.write_log(f"[CarbonOffice] {res}")
                         if hasattr(self.ui, "update_task_workspace"):
                             self.ui.update_task_workspace(status="Spreadsheet Completed", output=res, percent=100)
                         self.speak("Your spreadsheet workbook has been created and saved to Desktop, sir.")
@@ -3570,22 +3570,22 @@ class BrahmaLive:
                 developer_settings = self.ui._load_app_settings() if hasattr(self.ui, "_load_app_settings") else {}
                 developer_workspace = str(developer_settings.get("developer_mode_workspace", "")).strip()
                 if not developer_workspace:
-                    developer_workspace = str(Path.home() / "Desktop" / "BrahmaProjects")
+                    developer_workspace = str(Path.home() / "Desktop" / "CarbonProjects")
                     Path(developer_workspace).mkdir(parents=True, exist_ok=True)
 
-                self.speak(intent_res.voice_ack or "Working on your project with Brahma Dev...")
+                self.speak(intent_res.voice_ack or "Working on your project with Carbon Dev...")
                 if hasattr(self.ui, "begin_task_workspace"):
                     self.ui.begin_task_workspace(text, ["Analyzing specifications", "Scaffolding files", "Writing code", "Verifying build"], source=source or "local")
 
-                def _run_brahma_dev():
+                def _run_carbon_dev():
                     try:
                         import webbrowser
-                        from actions.brahma_dev_agent import run_dev_agent
+                        from actions.carbon_dev_agent import run_dev_agent
                         res = run_dev_agent({
                             "description": text,
                             "workspace_path": developer_workspace
                         }, speak=self.speak)
-                        self.ui.write_log(f"[BrahmaDev] {res[:400]}")
+                        self.ui.write_log(f"[CarbonDev] {res[:400]}")
                         if "encountered an error during inference" in res or "LLM error:" in res:
                             if hasattr(self.ui, "update_task_workspace"):
                                 self.ui.update_task_workspace(status="Build Error", output=res, percent=0)
@@ -3606,11 +3606,11 @@ class BrahmaLive:
                         except Exception:
                             pass
                     except Exception as exc:
-                        self.ui.write_log(f"ERR: Brahma Dev failed: {exc}")
+                        self.ui.write_log(f"ERR: Carbon Dev failed: {exc}")
                         if hasattr(self.ui, "update_task_workspace"):
                             self.ui.update_task_workspace(status="Build Failed", output=str(exc), percent=0)
                         self.speak("There was an issue building the project, sir. Please check the logs.")
-                threading.Thread(target=_run_brahma_dev, daemon=True).start()
+                threading.Thread(target=_run_carbon_dev, daemon=True).start()
                 return
 
         except Exception as _dispatcher_exc:
@@ -3631,7 +3631,7 @@ class BrahmaLive:
                             out_text = str(res.get("summary") or res.get("output") or res.get("text") or res).strip()
                         else:
                             out_text = str(res).strip()
-                        self.ui.write_log(f"Brahma Evo [{skill_name}]:\n{out_text}")
+                        self.ui.write_log(f"Carbon Atom [{skill_name}]:\n{out_text}")
                         if hasattr(self.ui, "finish_task_workspace"):
                             self.ui.finish_task_workspace(out_text, f"{skill_name} completed.", 100)
                         if hasattr(self.ui, "show_hud_deliverable"):
@@ -3653,14 +3653,14 @@ class BrahmaLive:
         except Exception as e_dyn:
             print(f"[Registry] Match error: {e_dyn}")
 
-        # Brahma Connect Mobile Routing (fallback intercept)
-        if source != "instagram" and self._handle_brahma_connect_command(text, source=source or "local"):
+        # Carbon Connect Mobile Routing (fallback intercept)
+        if source != "instagram" and self._handle_carbon_connect_command(text, source=source or "local"):
             return
 
         developer_settings = self.ui._load_app_settings() if hasattr(self.ui, "_load_app_settings") else {}
         developer_workspace = str(developer_settings.get("developer_mode_workspace", "")).strip()
         if not developer_workspace:
-            developer_workspace = str(Path.home() / "Desktop" / "BrahmaProjects")
+            developer_workspace = str(Path.home() / "Desktop" / "CarbonProjects")
             Path(developer_workspace).mkdir(parents=True, exist_ok=True)
 
         presentation_request = _looks_like_presentation_request(text)
@@ -3679,7 +3679,7 @@ class BrahmaLive:
                 try:
                     from actions.office_generator import generate_presentation_from_prompt
                     res = generate_presentation_from_prompt(text, player=self.ui, speak=self.speak)
-                    self.ui.write_log(f"[BrahmaOffice] {res}")
+                    self.ui.write_log(f"[CarbonOffice] {res}")
                     if hasattr(self.ui, "update_task_workspace"):
                         self.ui.update_task_workspace(status="Presentation Completed", output=res, percent=100)
                     self.speak("Your presentation has been created and saved to Desktop, sir.")
@@ -3705,7 +3705,7 @@ class BrahmaLive:
                 try:
                     from actions.office_generator import generate_spreadsheet_from_prompt
                     res = generate_spreadsheet_from_prompt(text, player=self.ui, speak=self.speak)
-                    self.ui.write_log(f"[BrahmaOffice] {res}")
+                    self.ui.write_log(f"[CarbonOffice] {res}")
                     if hasattr(self.ui, "update_task_workspace"):
                         self.ui.update_task_workspace(status="Spreadsheet Completed", output=res, percent=100)
                     self.speak("Your spreadsheet workbook has been created and saved to Desktop, sir.")
@@ -3722,19 +3722,19 @@ class BrahmaLive:
         code_request = (not presentation_request and not spreadsheet_request) and _looks_like_code_request(text) and any(re.search(rf"\b{re.escape(w)}\b", text.lower()) for w in ("app", "website", "web", "program", "script", "project", "game", "calc", "html", "react"))
 
         if website_request or code_request:
-            self.speak("Working on your project with Brahma Dev...")
+            self.speak("Working on your project with Carbon Dev...")
             if hasattr(self.ui, "begin_task_workspace"):
                 self.ui.begin_task_workspace(text, ["Analyzing specifications", "Scaffolding files", "Writing code", "Verifying build"], source=source or "local")
 
-            def _run_brahma_dev():
+            def _run_carbon_dev():
                 try:
                     import webbrowser
-                    from actions.brahma_dev_agent import run_dev_agent
+                    from actions.carbon_dev_agent import run_dev_agent
                     res = run_dev_agent({
                         "description": text,
                         "workspace_path": developer_workspace
                     }, speak=self.speak)
-                    self.ui.write_log(f"[BrahmaDev] {res[:400]}")
+                    self.ui.write_log(f"[CarbonDev] {res[:400]}")
 
                     if "encountered an error during inference" in res or "LLM error:" in res:
                         if hasattr(self.ui, "update_task_workspace"):
@@ -3761,12 +3761,12 @@ class BrahmaLive:
                     except Exception:
                         pass
                 except Exception as exc:
-                    self.ui.write_log(f"ERR: Brahma Dev failed: {exc}")
+                    self.ui.write_log(f"ERR: Carbon Dev failed: {exc}")
                     if hasattr(self.ui, "update_task_workspace"):
                         self.ui.update_task_workspace(status="Build Failed", output=str(exc), percent=0)
                     self.speak("There was an issue building the project, sir. Please check the logs.")
 
-            threading.Thread(target=_run_brahma_dev, daemon=True).start()
+            threading.Thread(target=_run_carbon_dev, daemon=True).start()
             return
 
         # Google Workspace Direct Command Handling (Gmail & Calendar checks)
@@ -4037,7 +4037,7 @@ class BrahmaLive:
             self.ui.begin_task_workspace(text, _build_task_plan(text), source=source or "local")
         except Exception:
             pass
-        if source != "instagram" and self._handle_brahma_connect_command(text, source=source or "local"):
+        if source != "instagram" and self._handle_carbon_connect_command(text, source=source or "local"):
             return
         if self._handle_smart_home_command(text, source=source or "local"):
             return
@@ -4047,7 +4047,7 @@ class BrahmaLive:
             vision_angle = "camera" if is_cam_req else "screen"
             title_text = "Webcam Inspection" if is_cam_req else "Screen Analysis"
             status_text = "Checking camera..." if is_cam_req else "Scanning screen..."
-            output_text = "Brahma Evo is inspecting your camera..." if is_cam_req else "Brahma Evo is inspecting the screen for what you asked about."
+            output_text = "Carbon Atom is inspecting your camera..." if is_cam_req else "Carbon Atom is inspecting the screen for what you asked about."
             try:
                 self.ui.update_task_workspace(
                     title=title_text,
@@ -4103,7 +4103,7 @@ class BrahmaLive:
                     content = types.Content(role="user", parts=[types.Part.from_text(text=text)])
                     await self.session.send_client_content(turns=[content], turn_complete=True)
                 except Exception as exc:
-                    print(f"[BRAHMA EVO] Live stream turn error, falling back: {exc}")
+                    print(f"[CARBON ATOM] Live stream turn error, falling back: {exc}")
                     threading.Thread(target=self._fallback_reply, args=(text, memory_ctx), daemon=True).start()
             asyncio.run_coroutine_threadsafe(_send_live_text(), self._loop)
             return
@@ -4118,7 +4118,7 @@ class BrahmaLive:
         
         # Don't touch commands targeted at phone or mobile
         mobile_words = (
-            "phone", "mobile", "android", "tablet", "brahma connect",
+            "phone", "mobile", "android", "tablet", "carbon connect",
             "my phone", "my mobile", "my tablet", "my android", "flashlight", "torch"
         )
         if any(word in normalized for word in mobile_words):
@@ -4181,7 +4181,7 @@ class BrahmaLive:
                 percent=100,
                 source=source,
             )
-            self.ui.write_log(f"Brahma Evo: {detail}")
+            self.ui.write_log(f"Carbon Atom: {detail}")
             self.speak(detail)
             if not self.ui.muted:
                 self.ui.set_state("LISTENING")
@@ -4220,7 +4220,7 @@ class BrahmaLive:
         candidate = re.sub(r"\s+", " ", candidate)
         return candidate
 
-    def _handle_brahma_connect_command(self, text: str, source: str = "local", parsed_intent: Any = None) -> bool:
+    def _handle_carbon_connect_command(self, text: str, source: str = "local", parsed_intent: Any = None) -> bool:
         normalized = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s%]", " ", text.lower())).strip()
         
         action = None
@@ -4238,7 +4238,7 @@ class BrahmaLive:
             is_flashlight = "flashlight" in normalized or "torch" in normalized
             is_ring_phone = any(p in normalized for p in ("ring phone", "ring my phone", "find my phone", "find phone", "locate phone"))
             has_phone_ref = any(token in normalized for token in (
-                "phone", "mobile", "android", "tablet", "brahma connect",
+                "phone", "mobile", "android", "tablet", "carbon connect",
                 "my phone", "my mobile", "my tablet", "my android"
             ))
 
@@ -4286,10 +4286,10 @@ class BrahmaLive:
             devices = []
 
         if not devices:
-            msg = "No phone is currently connected to Brahma. Please pair or connect your phone via Brahma Connect or the Mobile Connect dashboard, sir."
+            msg = "No phone is currently connected to Carbon. Please pair or connect your phone via Carbon Connect or the Mobile Connect dashboard, sir."
             try:
                 self.ui.update_task_workspace(
-                    title=f"Brahma Connect: {action}",
+                    title=f"Carbon Connect: {action}",
                     command=text,
                     plan=["Search for paired devices", "Verify mobile connection"],
                     status="No Device Connected",
@@ -4299,7 +4299,7 @@ class BrahmaLive:
                 )
             except Exception:
                 pass
-            self.ui.write_log(f"[Brahma Connect] {msg}")
+            self.ui.write_log(f"[Carbon Connect] {msg}")
             self.speak(msg)
             return True
 
@@ -4374,13 +4374,13 @@ class BrahmaLive:
                         detail = "Ringing your phone now, sir."
                     else:
                         detail = "Device command completed."
-                title = f"Brahma Connect: {action}"
+                title = f"Carbon Connect: {action}"
                 self.ui.update_task_workspace(
                     title=title,
                     command=text,
                     plan=[
                         "Identify the paired phone or device",
-                        "Route the command through Brahma Connect",
+                        "Route the command through Carbon Connect",
                         "Verify the device response",
                         "Report the result",
                     ],
@@ -4389,18 +4389,18 @@ class BrahmaLive:
                     percent=100,
                     source=source,
                 )
-                self.ui.write_log(f"Brahma Evo: {detail}")
+                self.ui.write_log(f"Carbon Atom: {detail}")
                 self.speak(detail)
                 if not self.ui.muted:
                     self.ui.set_state("LISTENING")
                 return True
 
             error_msg = str(result.get("error") or "Device command failed.")
-            self.ui.write_log(f"ERR: Brahma Connect command failed: {error_msg}")
+            self.ui.write_log(f"ERR: Carbon Connect command failed: {error_msg}")
             self.speak(f"Could not complete action on your phone: {error_msg}")
             try:
                 self.ui.update_task_workspace(
-                    title=f"Brahma Connect: {action}",
+                    title=f"Carbon Connect: {action}",
                     command=text,
                     plan=["Route command to phone", "Execute action"],
                     status="Execution Failed",
@@ -4412,7 +4412,7 @@ class BrahmaLive:
                 pass
             return True
         except Exception as exc:
-            self.ui.write_log(f"ERR: Brahma Connect exception: {exc}")
+            self.ui.write_log(f"ERR: Carbon Connect exception: {exc}")
             return False
 
     def _connect_tool_voice(self, name: str, raw_result: str) -> str | None:
@@ -4476,7 +4476,7 @@ class BrahmaLive:
 
     def _announce_attention(self, event: dict):
         msg = self._attention_message(event)
-        self.ui.write_log(f"Brahma Evo: {msg}")
+        self.ui.write_log(f"Carbon Atom: {msg}")
         if self.session and self._loop:
             self.speak(msg)
         else:
@@ -4551,7 +4551,7 @@ class BrahmaLive:
         if summary:
             self.ui.write_log(f"[Meeting] {summary}")
         if answer:
-            self.ui.write_log(f"Brahma Evo: {answer}")
+            self.ui.write_log(f"Carbon Atom: {answer}")
 
     def _on_meeting_state(self, state: str):
         if state == "LISTENING":
@@ -4572,7 +4572,7 @@ class BrahmaLive:
             self._reply_mode = True
 
         message = "What would you like to say in reply?"
-        self.ui.write_log(f"Brahma Evo: {message}")
+        self.ui.write_log(f"Carbon Atom: {message}")
         if self.session and self._loop:
             self.speak(message)
         else:
@@ -4718,7 +4718,7 @@ class BrahmaLive:
                     cleaned = re.sub(pattern, "", text, flags=re.IGNORECASE).strip()
                     if cleaned:
                         return "MANUAL_REPLY", cleaned
-            if len(text.strip().split()) >= 2 and not any(g in lower for g in ("hello", "hey brahma", "who are you")):
+            if len(text.strip().split()) >= 2 and not any(g in lower for g in ("hello", "hey carbon", "who are you")):
                 return "MANUAL_REPLY", text.strip()
             return "IGNORE", ""
 
@@ -4733,7 +4733,7 @@ class BrahmaLive:
             if intent == "CANCEL":
                 self._ig_reply_mode = False
                 msg = "Instagram reply cancelled."
-                self.ui.write_log(f"Brahma Evo: {msg}")
+                self.ui.write_log(f"Carbon Atom: {msg}")
                 self.speak(msg)
                 self._ig_pending_thread = None
                 return True
@@ -4777,7 +4777,7 @@ class BrahmaLive:
             self._email_step = 0
             self._email_profiles = {}
             msg = "Email sending cancelled, sir."
-            self.ui.write_log(f"Brahma Evo: {msg}")
+            self.ui.write_log(f"Carbon Atom: {msg}")
             self.speak(msg)
             try:
                 self.ui.finish_task_workspace("Email sending cancelled.", "Cancelled", 100)
@@ -4790,7 +4790,7 @@ class BrahmaLive:
             self._email_recipient = text.strip()
             self._email_step = 1
             prompt = "Which email app would you like to use? (Gmail, default mail app, etc.)"
-            self.ui.write_log(f"Brahma Evo: {prompt}")
+            self.ui.write_log(f"Carbon Atom: {prompt}")
             self.speak(prompt)
             try:
                 self.ui.update_task_workspace(
@@ -4808,7 +4808,7 @@ class BrahmaLive:
             self._email_step = 2
             
             prompt = "What is the message you'd like to send?"
-            self.ui.write_log(f"Brahma Evo: {prompt}")
+            self.ui.write_log(f"Carbon Atom: {prompt}")
             self.speak(prompt)
             try:
                 self.ui.update_task_workspace(
@@ -4828,7 +4828,7 @@ class BrahmaLive:
             
             # Now let's execute composing!
             msg = f"Opening {self._email_app} and composing email to {self._email_recipient}..."
-            self.ui.write_log(f"Brahma Evo: {msg}")
+            self.ui.write_log(f"Carbon Atom: {msg}")
             self.speak(msg)
             try:
                 self.ui.update_task_workspace(
@@ -4842,7 +4842,7 @@ class BrahmaLive:
             try:
                 import urllib.parse
                 import webbrowser
-                subject = "Message from Brahma Evo"
+                subject = "Message from Carbon Atom"
                 quoted_recipient = urllib.parse.quote(self._email_recipient)
                 quoted_subject = urllib.parse.quote(subject)
                 quoted_body = urllib.parse.quote(self._email_message)
@@ -4857,7 +4857,7 @@ class BrahmaLive:
                 if "gmail" in app_lower or "chrome" in app_lower:
                     import urllib.parse
                     quoted_recipient = urllib.parse.quote(self._email_recipient)
-                    quoted_subject = urllib.parse.quote("Message from Brahma Evo")
+                    quoted_subject = urllib.parse.quote("Message from Carbon Atom")
                     quoted_body = urllib.parse.quote(self._email_message)
                     url = f"https://mail.google.com/mail/?view=cm&fs=1&to={quoted_recipient}&su={quoted_subject}&body={quoted_body}"
                     
@@ -4902,7 +4902,7 @@ class BrahmaLive:
                 return self._prompt_message_reply(event)
             if self._attention_matches(lower, ("hear", "read", "what is it", "tell me", "show it", "open it")):
                 preview = read_event_preview(event)
-                self.ui.write_log(f"Brahma Evo: {preview}")
+                self.ui.write_log(f"Carbon Atom: {preview}")
                 threading.Thread(target=speak_native, args=(preview,), daemon=True).start()
                 with self._attention_lock:
                     self._pending_attention = None
@@ -4952,7 +4952,7 @@ class BrahmaLive:
         if kind == "message":
             if decision == "hear":
                 preview = read_event_preview(event)
-                self.ui.write_log(f"Brahma Evo: {preview}")
+                self.ui.write_log(f"Carbon Atom: {preview}")
                 threading.Thread(target=speak_native, args=(preview,), daemon=True).start()
             elif decision == "reply":
                 self._prompt_message_reply(event)
@@ -5009,7 +5009,7 @@ class BrahmaLive:
             try:
                 self.ui.update_task_workspace(
                     status="Thinking",
-                    output="Brahma Evo is drafting a direct reply.",
+                    output="Carbon Atom is drafting a direct reply.",
                     percent=35,
                 )
             except Exception:
@@ -5035,9 +5035,9 @@ class BrahmaLive:
                         percent=50,
                     )
                     reply = _gemini_text_reply(request_text)
-                    print("[BRAHMA EVO] 🌐 Google Gemini answered successfully!")
+                    print("[CARBON ATOM] 🌐 Google Gemini answered successfully!")
                 except Exception as e_gem:
-                    print(f"[BRAHMA EVO] ⚠️ Gemini failed: {e_gem}")
+                    print(f"[CARBON ATOM] ⚠️ Gemini failed: {e_gem}")
                     if _is_gemini_limit_error(e_gem):
                         self._use_openrouter_first = True
 
@@ -5052,16 +5052,16 @@ class BrahmaLive:
                     reply = openrouter_client.chat(
                         request_text,
                         system=(
-                            "You are Brahma Evo, a concise, helpful desktop assistant. "
+                            "You are Carbon Atom, a concise, helpful desktop assistant. "
                             "Reply naturally and briefly. Do not mention internal implementation details."
                         ),
                     )
-                    print("[BRAHMA EVO] 🌐 OpenRouter answered successfully!")
+                    print("[CARBON ATOM] 🌐 OpenRouter answered successfully!")
                 except PermissionError as e_key:
-                    print(f"[BRAHMA EVO] ⚠️ OpenRouter key error: {e_key}")
+                    print(f"[CARBON ATOM] ⚠️ OpenRouter key error: {e_key}")
                     reply = "Sir, your OpenRouter API key is missing or invalid. Please configure your key in Settings."
                 except Exception as e_or:
-                    print(f"[BRAHMA EVO] ⚠️ OpenRouter failed: {e_or}")
+                    print(f"[CARBON ATOM] ⚠️ OpenRouter failed: {e_or}")
                     err_s = str(e_or)
                     if "API key is missing" in err_s or "401" in err_s:
                         reply = "Sir, please add your OpenRouter API key in Settings to use OpenRouter."
@@ -5083,7 +5083,7 @@ class BrahmaLive:
                     except Exception:
                         pass
                     if not prompt_txt:
-                        prompt_txt = "You are Brahma Evo, the autonomous desktop operating system."
+                        prompt_txt = "You are Carbon Atom, the autonomous desktop operating system."
 
                     system_prompt = (
                         f"{prompt_txt}\n\n"
@@ -5121,7 +5121,7 @@ class BrahmaLive:
                             else:
                                 fn_args = fn_args_raw or {}
 
-                            print(f"[BRAHMA EVO] 🔒 Local Brain executing tool: {fn_name}({fn_args})")
+                            print(f"[CARBON ATOM] 🔒 Local Brain executing tool: {fn_name}({fn_args})")
                             self.ui.update_task_workspace(
                                 status=f"Executing {fn_name}",
                                 output=f"Running action: {fn_name} on local machine...",
@@ -5146,13 +5146,13 @@ class BrahmaLive:
                                 if followup_reply:
                                     reply = followup_reply
                             except Exception as e_fu:
-                                print(f"[BRAHMA EVO] ⚠️ Local Brain follow-up failed: {e_fu}")
+                                print(f"[CARBON ATOM] ⚠️ Local Brain follow-up failed: {e_fu}")
                                 reply = str(tool_result) if tool_result else f"{fn_name.replace('_', ' ').capitalize()} completed."
                     else:
                         reply = msg.get("content", "").strip()
-                    print(f"[BRAHMA EVO] 🔒 Local Brain ({local_model_target}) answered successfully!")
+                    print(f"[CARBON ATOM] 🔒 Local Brain ({local_model_target}) answered successfully!")
                 except Exception as e_loc:
-                    print(f"[BRAHMA EVO] ⚠️ Local Brain failed: {e_loc}")
+                    print(f"[CARBON ATOM] ⚠️ Local Brain failed: {e_loc}")
 
             # 4. Fallback cascading: if primary cloud choice failed, try secondary cloud choice
             if not reply and not is_offline_mode:
@@ -5171,7 +5171,7 @@ class BrahmaLive:
             if not reply and local_brain.is_available():
                 try:
                     res = local_brain.chat_complete([
-                        {"role": "system", "content": "You are Brahma Evo, the autonomous desktop operating system. You control this PC. Never claim you cannot do automations."},
+                        {"role": "system", "content": "You are Carbon Atom, the autonomous desktop operating system. You control this PC. Never claim you cannot do automations."},
                         {"role": "user", "content": request_text}
                     ], model=local_model_target, tools=TOOL_DECLARATIONS, focus_core=True)
                     msg_net = res.get("choices", [{}])[0].get("message", {})
@@ -5190,9 +5190,9 @@ class BrahmaLive:
                         reply = self._execute_tool_sync(fn_name, fn_args, call_id)
                     else:
                         reply = msg_net.get("content", "").strip()
-                    print(f"[BRAHMA EVO] 🔒 Local Brain offline safety net answered ({local_model_target})!")
+                    print(f"[CARBON ATOM] 🔒 Local Brain offline safety net answered ({local_model_target})!")
                 except Exception as e_net:
-                    print(f"[BRAHMA EVO] ⚠️ Offline Local Brain fallback failed: {e_net}")
+                    print(f"[CARBON ATOM] ⚠️ Offline Local Brain fallback failed: {e_net}")
             reply = (reply or "").strip()
             if not reply:
                 if is_cloud_openrouter:
@@ -5201,7 +5201,7 @@ class BrahmaLive:
                     reply = "I'm unable to reach the local AI engine. Please ensure Ollama is running."
                 else:
                     reply = "I’m ready, sir."
-            self.ui.write_log(f"Brahma Evo: {reply}")
+            self.ui.write_log(f"Carbon Atom: {reply}")
             if not getattr(self.ui, "muted", False):
                 self.speak(reply, proactive=True)
             try:
@@ -5212,7 +5212,7 @@ class BrahmaLive:
                 self.ui.set_state("LISTENING")
         except Exception as e:
             msg = f"Fallback reply failed: {e}"
-            print(f"[BRAHMA EVO] ⚠️ {msg}")
+            print(f"[CARBON ATOM] ⚠️ {msg}")
             self.ui.write_log(f"ERR: {msg}")
             try:
                 self.ui.finish_task_workspace(msg, "Reply failed.", 100)
@@ -5283,7 +5283,7 @@ class BrahmaLive:
             return
 
         if hasattr(self.ui, "set_live_subtitles"):
-            self.ui.set_live_subtitles("BRAHMA", text, interim=False)
+            self.ui.set_live_subtitles("CARBON", text, interim=False)
 
         if getattr(self, "_in_live_tool", False):
             # Gemini Live duplex tool execution will vocalize completion via send_tool_response
@@ -5296,19 +5296,19 @@ class BrahmaLive:
                 try:
                     prompt = (
                         f"Deliver this update aloud to the user right now in your Charon voice. "
-                        f"Speak directly to the user as Brahma Evo without saying thank you or acknowledging this prompt:\n{text}"
+                        f"Speak directly to the user as Carbon Atom without saying thank you or acknowledging this prompt:\n{text}"
                     )
                     content = types.Content(role="user", parts=[types.Part.from_text(text=prompt)])
                     await self.session.send_client_content(turns=[content], turn_complete=True)
                 except Exception as e:
-                    print(f"[BRAHMA EVO] Charon speech send err: {e}")
+                    print(f"[CARBON ATOM] Charon speech send err: {e}")
                     def _fallback():
                         try:
                             self.set_speaking(True)
                             from actions.attention_monitor import _speak_edge_native
                             _speak_edge_native(text)
                         except Exception as exc:
-                            print(f"[Brahma Speak] Fallback speech failed: {exc}")
+                            print(f"[Carbon Speak] Fallback speech failed: {exc}")
                         finally:
                             self.set_speaking(False)
                     threading.Thread(target=_fallback, daemon=True).start()
@@ -5320,10 +5320,10 @@ class BrahmaLive:
                     from actions.attention_monitor import _speak_edge_native
                     _speak_edge_native(text)
                 except Exception as exc:
-                    print(f"[Brahma Speak] Offline speech failed: {exc}")
+                    print(f"[Carbon Speak] Offline speech failed: {exc}")
                 finally:
                     self.set_speaking(False)
-            threading.Thread(target=_speak_thread, daemon=True, name="brahma-offline-speak").start()
+            threading.Thread(target=_speak_thread, daemon=True, name="carbon-offline-speak").start()
 
     def speak_error(self, tool_name: str, error: str):
         short = str(error)[:120]
@@ -5370,7 +5370,7 @@ class BrahmaLive:
             except Exception:
                 pass
             try:
-                self.ui.write_log(f"Brahma Evo: {announcement}")
+                self.ui.write_log(f"Carbon Atom: {announcement}")
                 if execution_output:
                     self.ui.write_log(f"Result:\n{execution_output}")
             except Exception:
@@ -5457,7 +5457,7 @@ class BrahmaLive:
             parts.append(mem_str)
         parts.append(sys_prompt)
         parts.append(
-            "Wake-word mode: if the microphone is muted, still listen for the words 'Brahma Evo', 'hey', 'hi', and 'hello'. "
+            "Wake-word mode: if the microphone is muted, still listen for the words 'Carbon Atom', 'hey', 'hi', and 'hello'. "
             "When you hear one of these activation cues, keep the session friendly and concise, "
             "and wait for the user's next command. "
             "IMPORTANT: Do NOT speak an unprompted generic greeting (like 'Thank you, how can I help you?') upon connecting. "
@@ -5468,7 +5468,7 @@ class BrahmaLive:
             "When given an input asking you to deliver or speak an update, briefing, announcement, or direct speech to the user, "
             "you MUST deliver the provided message aloud to the user in your natural Charon voice immediately and faithfully. "
             "Never reply with 'Thank you for the briefing', never acknowledge the prompt, never add conversational filler like 'Okay, I got it', "
-            "and do not call tools unless explicitly needed. Speak the update directly to the user as their AI assistant Brahma Evo."
+            "and do not call tools unless explicitly needed. Speak the update directly to the user as their AI assistant Carbon Atom."
         )
 
         tool_declarations = list(TOOL_DECLARATIONS)
@@ -5516,10 +5516,10 @@ class BrahmaLive:
         name = fc.name
         args = dict(fc.args or {})
 
-        print(f"[BRAHMA EVO] 🔧 {name}  {args}")
+        print(f"[CARBON ATOM] 🔧 {name}  {args}")
         self.ui.set_state("THINKING")
 
-        # Trigger Brahma Right Wing: Live Operations & Sources Telemetry
+        # Trigger Carbon Right Wing: Live Operations & Sources Telemetry
         tool_title = name.replace("_", " ").title()
         brief_query = (
             args.get("query")
@@ -5773,7 +5773,7 @@ class BrahmaLive:
                     if recipient:
                         if action == "take_over":
                             add_auto_thread(thread_id or recipient)
-                            result = f"Successfully took over the chat with @{recipient}. Brahma Evo will now automatically reply."
+                            result = f"Successfully took over the chat with @{recipient}. Carbon Atom will now automatically reply."
                         else:
                             res = InstagramService.instance().send_dm(recipient, reply_text, open_in_browser=True)
                             result = f"Sent reply to @{recipient}: '{reply_text}'. Thread opened in browser."
@@ -5806,7 +5806,7 @@ class BrahmaLive:
                     result = "Please provide a website address to open."
                 else:
                     self.ui.open_embedded_browser(address)
-                    result = f"Opening {address} in Brahma's embedded browser. Some websites may restrict playback or sign-in."
+                    result = f"Opening {address} in Carbon's embedded browser. Some websites may restrict playback or sign-in."
                 
             elif name == "browser_control":
                 r = await loop.run_in_executor(None, lambda: browser_control(parameters=args, player=self.ui))
@@ -6071,7 +6071,7 @@ class BrahmaLive:
                 from core.skills_engine import UniversalSkillsEngine
                 skills = UniversalSkillsEngine.get_instance().list_skills()
                 lines = [f"• {s['name']}: {s['description']}" for s in skills]
-                result = "Installed Brahma Skills:\n" + ("\n".join(lines) if lines else "None")
+                result = "Installed Carbon Skills:\n" + ("\n".join(lines) if lines else "None")
 
             elif name == "todo_write":
                 from core.claude_tools import ClaudeCodeTools
@@ -6134,7 +6134,7 @@ class BrahmaLive:
                 location = args.get("location") or "current"
                 if action == "open":
                     globe.open_globe(location if args.get("location") else None)
-                    result = "Opened the interactive Brahma map."
+                    result = "Opened the interactive Carbon map."
                 elif action == "route":
                     r = await loop.run_in_executor(None, lambda: globe.show_route(args.get("origin", ""), args.get("destination", "")))
                     result = f"Flight route: {r.get('origin')} to {r.get('destination')}, {r.get('distance_km')} km, about {r.get('flight_time')}."
@@ -6179,8 +6179,8 @@ class BrahmaLive:
                     from core.confirm import request
                     result = request(
                         "start-call-screening",
-                        "Answer this call as Brahma Evo",
-                        f"Brahma will answer {event['title']} in {event['app']}, listen to the caller, and prepare a transcript and summary.",
+                        "Answer this call as Carbon Atom",
+                        f"Carbon will answer {event['title']} in {event['app']}, listen to the caller, and prepare a transcript and summary.",
                         lambda: (start_call_proxy(event, ui=self.ui, speak_fn=self.speak) and "Call screening started.")
                     )
                     self.ui.set_state("LISTENING")
@@ -6196,7 +6196,7 @@ class BrahmaLive:
                 elif action == "forge":
                     goal = (args.get("goal") or "").strip()
                     if not goal:
-                        result = "Describe the capability you want Brahma to learn."
+                        result = "Describe the capability you want Carbon to learn."
                     else:
                         threading.Thread(
                             target=self._forge_skill,
@@ -6228,7 +6228,7 @@ class BrahmaLive:
                             out_text = str(run_res.get("summary") or run_res.get("output") or run_res.get("text") or run_res).strip()
                         else:
                             out_text = str(run_res).strip()
-                        self.ui.write_log(f"Brahma Evo [{skill_name}]:\n{out_text}")
+                        self.ui.write_log(f"Carbon Atom [{skill_name}]:\n{out_text}")
                         result = out_text
                 else:
                     result = "Choose list or run."
@@ -6243,7 +6243,7 @@ class BrahmaLive:
                         out_text = str(run_res.get("summary") or run_res.get("output") or run_res.get("text") or run_res).strip()
                     else:
                         out_text = str(run_res).strip()
-                    self.ui.write_log(f"Brahma Evo [{name}]:\n{out_text}")
+                    self.ui.write_log(f"Carbon Atom [{name}]:\n{out_text}")
                     result = out_text
                 else:
                     result = f"Unknown tool: {name}"
@@ -6330,7 +6330,7 @@ class BrahmaLive:
                 from actions.image_generator import generate_image
                 r = await loop.run_in_executor(None, lambda: generate_image(parameters=args, player=self.ui, speak=self.speak))
                 result = r or "Image generation complete."
-            elif name == "shutdown_brahma":
+            elif name == "shutdown_carbon":
                 self.ui.write_log("SYS: Shutdown requested.")
                 self.speak("Goodbye, sir.")
 
@@ -6372,7 +6372,7 @@ class BrahmaLive:
         except Exception:
             pass
 
-        # Trigger Brahma Left Wing: Final Deliverables & Results
+        # Trigger Carbon Left Wing: Final Deliverables & Results
         try:
             import re
             file_match = re.search(r'([A-Za-z]:\\[^\s"\'<>`\r\n]+\.(?:pdf|docx|xlsx|pptx|png|jpg|mp4|py|html|json|txt))', str(result))
@@ -6404,14 +6404,14 @@ class BrahmaLive:
         tool_voice = self._connect_tool_voice(name, result)
         if tool_voice:
             try:
-                self.ui.write_log(f"Brahma Evo: {tool_voice}")
+                self.ui.write_log(f"Carbon Atom: {tool_voice}")
             except Exception:
                 pass
 
         if not self.ui.muted:
             self.ui.set_state("LISTENING")
 
-        print(f"[BRAHMA EVO] 📤 {name} → {str(result)[:80]}")
+        print(f"[CARBON ATOM] 📤 {name} → {str(result)[:80]}")
         self._in_live_tool = False
 
         return types.FunctionResponse(
@@ -6466,7 +6466,7 @@ class BrahmaLive:
                 pass
 
     async def _listen_audio(self):
-        print("[BRAHMA EVO] 🎤 Mic started")
+        print("[CARBON ATOM] 🎤 Mic started")
         loop = asyncio.get_event_loop()
         import numpy as np
 
@@ -6492,7 +6492,7 @@ class BrahmaLive:
         def callback(indata, frames, time_info, status):
             nonlocal silence_chunks
             with self._speaking_lock:
-                brahma_speaking = self._is_speaking
+                carbon_speaking = self._is_speaking
             if self._phone_active:
                 return
 
@@ -6524,8 +6524,8 @@ class BrahmaLive:
                             except Exception:
                                 pass
 
-                # 2. If Brahma is actively speaking: check ONLY for deliberate user barge-in!
-                if brahma_speaking:
+                # 2. If Carbon is actively speaking: check ONLY for deliberate user barge-in!
+                if carbon_speaking:
                     norm_lvl = lvl / 32767.0
                     user_speaking = False
                     # Allow a 250ms onset grace period so initial speaker transients do not false-trigger
@@ -6568,15 +6568,15 @@ class BrahmaLive:
                 device=_mic_dev,
                 callback=callback,
             ):
-                print(f"[BRAHMA EVO] 🎤 Mic stream open ({_mic_name or 'Default'})")
+                print(f"[CARBON ATOM] 🎤 Mic stream open ({_mic_name or 'Default'})")
                 while True:
                     await asyncio.sleep(0.1)
         except Exception as e:
-            print(f"[BRAHMA EVO] ❌ Mic: {e}")
+            print(f"[CARBON ATOM] ❌ Mic: {e}")
             raise
 
     async def _receive_audio(self):
-        print("[BRAHMA EVO] 👂 Recv started")
+        print("[CARBON ATOM] 👂 Recv started")
         out_buf, in_buf = [], []
 
         try:
@@ -6604,7 +6604,7 @@ class BrahmaLive:
                             if txt:
                                 out_buf.append(txt)
                                 if hasattr(self.ui, "set_live_subtitles"):
-                                    self.ui.set_live_subtitles("BRAHMA", "".join(out_buf).strip(), interim=True)
+                                    self.ui.set_live_subtitles("CARBON", "".join(out_buf).strip(), interim=True)
                         elif getattr(sc, "model_turn", None):
                             for part in sc.model_turn.parts:
                                 if getattr(part, "text", None) and not getattr(part, "thought", False):
@@ -6612,7 +6612,7 @@ class BrahmaLive:
                                     if txt and txt not in out_buf:
                                         out_buf.append(txt)
                                         if hasattr(self.ui, "set_live_subtitles"):
-                                            self.ui.set_live_subtitles("BRAHMA", "".join(out_buf).strip(), interim=True)
+                                            self.ui.set_live_subtitles("CARBON", "".join(out_buf).strip(), interim=True)
 
                         if sc.input_transcription and sc.input_transcription.text:
                             txt = sc.input_transcription.text.strip()
@@ -6644,9 +6644,9 @@ class BrahmaLive:
 
                             full_out = "".join(out_buf).strip()
                             if full_out:
-                                self.ui.write_log(f"Brahma Evo: {full_out}")
+                                self.ui.write_log(f"Carbon Atom: {full_out}")
                                 if hasattr(self.ui, "set_live_subtitles"):
-                                    self.ui.set_live_subtitles("BRAHMA", full_out, interim=False)
+                                    self.ui.set_live_subtitles("CARBON", full_out, interim=False)
                                 try:
                                     self.ui.finish_task_workspace(full_out, "Reply delivered.", 100)
                                 except Exception:
@@ -6664,7 +6664,7 @@ class BrahmaLive:
                         self.ui.set_state("EXECUTING")
                         fn_responses = []
                         for fc in response.tool_call.function_calls:
-                            print(f"[BRAHMA EVO] 📞 {fc.name}")
+                            print(f"[CARBON ATOM] 📞 {fc.name}")
                             fr = await self._execute_tool(fc)
                             fn_responses.append(fr)
                         self.ui.set_state("THINKING")
@@ -6673,12 +6673,12 @@ class BrahmaLive:
                         )
 
         except Exception as e:
-            print(f"[BRAHMA EVO] ❌ Recv: {e}")
+            print(f"[CARBON ATOM] ❌ Recv: {e}")
             traceback.print_exc()
             raise
 
     async def _play_audio(self):
-        print("[BRAHMA EVO] 🔊 Play started")
+        print("[CARBON ATOM] 🔊 Play started")
         loop = asyncio.get_event_loop()
         import numpy as np
 
@@ -6724,7 +6724,7 @@ class BrahmaLive:
                     pass
                 await asyncio.to_thread(stream.write, chunk)
         except Exception as e:
-            print(f"[BRAHMA EVO] ❌ Play: {e}")
+            print(f"[CARBON ATOM] ❌ Play: {e}")
             raise
         finally:
             self.set_speaking(False)
@@ -6773,7 +6773,7 @@ class BrahmaLive:
 
         while True:
             try:
-                print("[BRAHMA EVO] 🔌 Connecting...")
+                print("[CARBON ATOM] 🔌 Connecting...")
                 self.ui.set_state("THINKING")
                 config = self._build_config()
 
@@ -6786,14 +6786,14 @@ class BrahmaLive:
                         self.audio_in_queue = asyncio.Queue()
                         self.out_queue      = asyncio.Queue()  # Fix: removed maxsize=10 to prevent dropping packets
                         
-                        print("[BRAHMA EVO] ✅ Connected.")
+                        print("[CARBON ATOM] ✅ Connected.")
                         try:
                             self.ui.boot_set_step_status("Connect AI backend", "done")
                             self.ui.boot_set_progress(75, "AI backend connected")
                         except Exception:
                             pass
                         self.ui.set_state("LISTENING")
-                        self.ui.write_log("SYS: Brahma Evo online.")
+                        self.ui.write_log("SYS: Carbon Atom online.")
 
                         tg.create_task(self._send_realtime())
                         tg.create_task(self._listen_audio())
@@ -6826,7 +6826,7 @@ class BrahmaLive:
                         pass
                     
             except Exception as e:
-                print(f"[BRAHMA EVO] ⚠️ {e}")
+                print(f"[CARBON ATOM] ⚠️ {e}")
                 traceback.print_exc()
                 if _is_gemini_limit_error(e):
                     self._use_openrouter_first = True
@@ -6834,7 +6834,7 @@ class BrahmaLive:
                 self._loop = None
             self.set_speaking(False)
             self.ui.set_state("LISTENING")
-            print("[BRAHMA EVO] 🔄 Reconnecting in 5s...")
+            print("[CARBON ATOM] 🔄 Reconnecting in 5s...")
             await asyncio.sleep(5)
 
 def main():
@@ -6844,11 +6844,11 @@ def main():
         try:
             import ctypes
             from ctypes import wintypes
-            _MUTEX_NAME = "Global\\BrahmaEvo_SingleInstance_AppMutex"
+            _MUTEX_NAME = "Global\\CarbonAtom_SingleInstance_AppMutex"
             _SINGLE_INSTANCE_MUTEX = ctypes.windll.kernel32.CreateMutexW(None, wintypes.BOOL(True), _MUTEX_NAME)
             if ctypes.windll.kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
-                _startup_log("Exiting duplicate Brahma instance (already running).")
-                print("[BRAHMA EVO] Another instance of Brahma Evo is already running. Exiting.")
+                _startup_log("Exiting duplicate Carbon instance (already running).")
+                print("[CARBON ATOM] Another instance of Carbon Atom is already running. Exiting.")
                 return
         except Exception as _mex:
             _startup_log(f"Mutex check skipped: {_mex}")
@@ -6860,13 +6860,13 @@ def main():
     except Exception as exc:
         _startup_log(f"GitHub update skipped: {exc}")
     _ensure_desktop_shortcut()
-    ui = BrahmaUI(str(BASE_DIR / "assets" / "Brahma_Lite_Logo.png"), show_immediately=True)
+    ui = CarbonUI(str(BASE_DIR / "assets" / "Carbon_Lite_Logo.png"), show_immediately=True)
     dashboard = None
     dashboard_enabled = DashboardServer is not None and not _is_port_in_use(8000)
     if DashboardServer is not None and not dashboard_enabled:
         _startup_log("dashboard disabled: port 8000 already in use")
         try:
-            ui.write_log("SYS: Mobile Connect is already running in another Brahma Evo instance.")
+            ui.write_log("SYS: Mobile Connect is already running in another Carbon Atom instance.")
         except Exception:
             pass
     if dashboard_enabled:
@@ -6887,53 +6887,53 @@ def main():
         threading.Thread(target=_start_dashboard_server, daemon=True).start()
         _startup_log("dashboard thread spawned")
 
-    brahma_connect = None
-    brahma_connect_enabled = False
-    if get_brahma_connect_service is not None:
+    carbon_connect = None
+    carbon_connect_enabled = False
+    if get_carbon_connect_service is not None:
         try:
-            brahma_connect = get_brahma_connect_service(BASE_DIR)
-            brahma_connect_enabled = bool(brahma_connect.gateway.config.enabled)
+            carbon_connect = get_carbon_connect_service(BASE_DIR)
+            carbon_connect_enabled = bool(carbon_connect.gateway.config.enabled)
         except Exception as exc:
-            _startup_log(f"brahma connect init failed: {exc}")
+            _startup_log(f"carbon connect init failed: {exc}")
             try:
-                ui.write_log(f"ERR: Brahma Connect failed to initialize: {exc}")
+                ui.write_log(f"ERR: Carbon Connect failed to initialize: {exc}")
             except Exception:
                 pass
-            brahma_connect = None
+            carbon_connect = None
     try:
-        if brahma_connect is not None and hasattr(ui, "set_brahma_connect_service"):
-            ui.set_brahma_connect_service(brahma_connect)
+        if carbon_connect is not None and hasattr(ui, "set_carbon_connect_service"):
+            ui.set_carbon_connect_service(carbon_connect)
     except Exception:
         pass
-    if brahma_connect is not None and brahma_connect_enabled:
-        connect_port = int(getattr(brahma_connect.gateway.config, "port", 8765))
+    if carbon_connect is not None and carbon_connect_enabled:
+        connect_port = int(getattr(carbon_connect.gateway.config, "port", 8765))
         if _is_port_in_use(connect_port):
-            _startup_log(f"brahma connect disabled: port {connect_port} already in use")
+            _startup_log(f"carbon connect disabled: port {connect_port} already in use")
             try:
-                ui.write_log(f"SYS: Brahma Connect is already running on port {connect_port}.")
+                ui.write_log(f"SYS: Carbon Connect is already running on port {connect_port}.")
             except Exception:
                 pass
         else:
-            def _start_brahma_connect_server():
+            def _start_carbon_connect_server():
                 try:
-                    _startup_log("brahma connect thread started")
-                    brahma_connect.start_background()
-                    _startup_log("brahma connect thread spawned")
+                    _startup_log("carbon connect thread started")
+                    carbon_connect.start_background()
+                    _startup_log("carbon connect thread spawned")
                 except Exception as exc:
-                    _startup_log(f"brahma connect thread error: {exc}")
+                    _startup_log(f"carbon connect thread error: {exc}")
                     try:
-                        ui.write_log(f"ERR: Brahma Connect server failed: {exc}")
+                        ui.write_log(f"ERR: Carbon Connect server failed: {exc}")
                     except Exception:
                         pass
 
-            threading.Thread(target=_start_brahma_connect_server, daemon=True).start()
+            threading.Thread(target=_start_carbon_connect_server, daemon=True).start()
 
 
 
     ui.show_main()
     _startup_log("ui shown")
 
-    # Start Brahma Passive Sensorium Engine (v2)
+    # Start Carbon Passive Sensorium Engine (v2)
     try:
         def _on_sensorium_alert(alert_type: str, meta: dict):
             msg = meta.get("message", "System state change detected.")
@@ -6969,7 +6969,7 @@ def main():
         _startup_log("runner waiting api key")
         ui.wait_for_api_key()
         _startup_log("runner api key ready")
-        brahma_evo = BrahmaLive(
+        carbon_atom = CarbonLive(
             ui,
             dashboard=dashboard,
             dashboard_started=dashboard is not None,
@@ -6980,18 +6980,18 @@ def main():
         def _proactive_sensorium_voice(alert_type: str, meta: dict):
             # Meeting mode transitions
             if alert_type == "meeting_mode_enter":
-                brahma_evo._start_meeting_mode({
+                carbon_atom._start_meeting_mode({
                     "app": meta.get("process", "Meeting"),
                     "title": meta.get("message", "Meeting Mode")
                 })
             elif alert_type == "meeting_mode_exit":
-                brahma_evo._stop_meeting_mode("Meeting concluded. Normal audio levels restored.")
+                carbon_atom._stop_meeting_mode("Meeting concluded. Normal audio levels restored.")
 
             # Morning greeting -> compile daily briefing and deliver via Charon voice
             elif alert_type == "morning_greeting":
                 threading.Thread(
                     target=_speak_daily_briefing,
-                    kwargs={"ui": brahma_evo.ui, "speak": brahma_evo.speak},
+                    kwargs={"ui": carbon_atom.ui, "speak": carbon_atom.speak},
                     daemon=True,
                     name="morning-briefing-worker"
                 ).start()
@@ -7000,18 +7000,18 @@ def main():
             spoken_text = meta.get("speech")
             if spoken_text and not getattr(ui, "muted", False):
                 try:
-                    brahma_evo.speak(spoken_text, proactive=True)
+                    carbon_atom.speak(spoken_text, proactive=True)
                 except Exception as exc:
                     print(f"[Sensorium Speak Error]: {exc}")
 
         sensorium.register_interjection_handler(_proactive_sensorium_voice)
         try:
             if plugin_manager is not None:
-                brahma_evo.plugin_manager = plugin_manager
-                plugin_manager.register_brahma(brahma_evo)
+                carbon_atom.plugin_manager = plugin_manager
+                plugin_manager.register_carbon(carbon_atom)
                 # allow plugins to run a startup hook
                 try:
-                    plugin_manager.dispatch("on_startup", brahma_evo)
+                    plugin_manager.dispatch("on_startup", carbon_atom)
                 except Exception:
                     pass
         except Exception:
@@ -7029,8 +7029,8 @@ def main():
                 if is_auto:
                     return _ig_gemini_reply(username, text)
                 else:
-                    brahma_evo._ig_reply_mode = True
-                    brahma_evo._ig_pending_thread = {
+                    carbon_atom._ig_reply_mode = True
+                    carbon_atom._ig_pending_thread = {
                         "thread_id": thread_id,
                         "username": username,
                         "message": text
@@ -7039,8 +7039,8 @@ def main():
                     snippet = f": '{clean_text[:75]}...'" if len(clean_text) > 75 else (f": '{clean_text}'" if clean_text else "")
                     msg = f"You received a new Instagram message from {username}{snippet}. What should I reply, or should I take over the chat?"
                     ui.write_log(f"📱 Insta (@{username}): {clean_text or '[Media/Attachment]'}")
-                    ui.write_log(f"Brahma Evo: {msg}")
-                    brahma_evo.speak(msg)
+                    ui.write_log(f"Carbon Atom: {msg}")
+                    carbon_atom.speak(msg)
                     return None
                 
             set_ig_prompt_callback(_ig_handler)
@@ -7060,14 +7060,14 @@ def main():
                     subj_preview = f"'{clean_subj[:70]}...'" if len(clean_subj) > 70 else f"'{clean_subj}'"
                     msg = f"You received a new email from {sender} with subject: {subj_preview}."
                     ui.write_log(f"📧 Email ({sender}): {clean_subj}")
-                    ui.write_log(f"Brahma Evo: {msg}")
-                    brahma_evo.speak(msg)
+                    ui.write_log(f"Carbon Atom: {msg}")
+                    carbon_atom.speak(msg)
 
                 set_email_prompt_callback(_email_handler)
                 start_email_daemon(poll_interval=25)
-                print("[Brahma Evo] Background email watcher started.")
+                print("[Carbon Atom] Background email watcher started.")
         except Exception as e:
-            print(f"[Brahma Evo] Email daemon initialization notice: {e}")
+            print(f"[Carbon Atom] Email daemon initialization notice: {e}")
 
         # Smart Clipboard Sentry
         try:
@@ -7084,30 +7084,30 @@ def main():
                     if now - _last_clipboard_speak_time > 180:
                         _last_clipboard_speak_time = now
                         msg = "I noticed an error traceback on your clipboard, sir. Would you like me to analyze and heal it?"
-                        ui.write_log(f"Brahma Evo: {msg}")
-                        brahma_evo.speak(msg, proactive=True)
+                        ui.write_log(f"Carbon Atom: {msg}")
+                        carbon_atom.speak(msg, proactive=True)
                 elif category == "youtube_url":
                     ui.write_log(f"📋 CLIPBOARD [YouTube]: {clean}")
                     if now - _last_clipboard_speak_time > 300:
                         _last_clipboard_speak_time = now
                         msg = "YouTube link detected. Let me know if you'd like a summary or key insights."
-                        ui.write_log(f"Brahma Evo: {msg}")
-                        brahma_evo.speak(msg, proactive=True)
+                        ui.write_log(f"Carbon Atom: {msg}")
+                        carbon_atom.speak(msg, proactive=True)
                 elif category == "github_url":
                     ui.write_log(f"📋 CLIPBOARD [GitHub]: {clean}")
                     if now - _last_clipboard_speak_time > 300:
                         _last_clipboard_speak_time = now
                         msg = "GitHub repository copied. I'm ready to clone or inspect the code whenever you are."
-                        ui.write_log(f"Brahma Evo: {msg}")
-                        brahma_evo.speak(msg, proactive=True)
+                        ui.write_log(f"Carbon Atom: {msg}")
+                        carbon_atom.speak(msg, proactive=True)
                 elif category in ("json_data", "sql_query", "code_snippet"):
                     ui.write_log(f"📋 CLIPBOARD [{category}]: {clean[:80]}...")
                     if now - _last_clipboard_speak_time > 600:
                         _last_clipboard_speak_time = now
                         reply = _clipboard_gemini_reply(clean[:1000])
                         if reply:
-                            ui.write_log(f"Brahma Evo (Clipboard): {reply}")
-                            brahma_evo.speak(reply, proactive=True)
+                            ui.write_log(f"Carbon Atom (Clipboard): {reply}")
+                            carbon_atom.speak(reply, proactive=True)
 
             clip_sentry = ClipboardSentry(callback=_clipboard_callback)
             clip_sentry.start()
@@ -7150,7 +7150,7 @@ def main():
                             target=lambda: AutoHealEngine.heal_traceback(
                                 tb_to_heal,
                                 player=ui,
-                                speak=brahma_evo.speak,
+                                speak=carbon_atom.speak,
                                 module_name=""
                             ),
                             daemon=True,
@@ -7172,7 +7172,7 @@ def main():
                     pass
             get_game_sentinel_manager().start_background_watchdog(
                 poll_interval=3.5,
-                speak_cb=brahma_evo.speak,
+                speak_cb=carbon_atom.speak,
                 hud_cb=_game_hud_cb
             )
         except Exception as e_gs:
@@ -7182,13 +7182,13 @@ def main():
         try:
             from core.anticipatory_watcher import get_anticipatory_watcher
             watcher = get_anticipatory_watcher()
-            watcher.set_nudge_callback(lambda msg, cat: brahma_evo.speak(msg))
+            watcher.set_nudge_callback(lambda msg, cat: carbon_atom.speak(msg))
             watcher.start()
         except Exception as e_watch:
             logger.debug(f"[AnticipatoryWatcher] Start error: {e_watch}")
 
         try:
-            asyncio.run(brahma_evo.run())
+            asyncio.run(carbon_atom.run())
         except KeyboardInterrupt:
             print("\n🔴 Shutting down...")
 

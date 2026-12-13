@@ -8,9 +8,9 @@ from core.learned_rules import LearnedRulesEngine
 from core.dynamic_registry import DynamicToolRegistry
 
 
-def test_planner_prompt_has_brahma_evo_rebrand_and_rules():
-    assert "Brahma Evo" in PLANNER_PROMPT
-    assert "Brahma AI - Lite" not in PLANNER_PROMPT
+def test_planner_prompt_has_carbon_atom_rebrand_and_rules():
+    assert "Carbon Atom" in PLANNER_PROMPT
+    assert "Carbon AI - Lite" not in PLANNER_PROMPT
     assert "Echo HUD" not in PLANNER_PROMPT
     assert "AUTONOMOUS SELF-EVOLUTION" in PLANNER_PROMPT
 
@@ -234,7 +234,7 @@ def test_secret_bug_test_resolution_by_traceback():
 
     fake_secret_tb = (
         'Traceback (most recent call last):\n'
-        '  File "D:\\titech\\brahma\\secret_bug_test.py", line 125, in run_data_pipeline\n'
+        '  File "D:\\titech\\carbon\\secret_bug_test.py", line 125, in run_data_pipeline\n'
         '    node_throughput = packets / workers\n'
         'ZeroDivisionError: division by zero'
     )

@@ -1,7 +1,7 @@
 """
 tests/test_ai_evolution.py
 ==========================
-Unit tests for Brahma AI's Advanced Intelligence Leap:
+Unit tests for Carbon AI's Advanced Intelligence Leap:
 1. Long-Term Episodic Semantic Memory & Habit Cortex (MemoryCortex)
 2. Autonomous Multi-Step Goal Planner & DAG Orchestrator (OmniPlanner)
 3. Proactive Anticipatory Intelligence & Watcher (AnticipatoryWatcher)
@@ -68,7 +68,7 @@ def test_memory_cortex_auto_harvest(tmp_path: Path):
     db_file = tmp_path / "test_harvest.db"
     cortex = MemoryCortex(db_path=db_file)
 
-    msg = "Hey Brahma, my name is Alex and my favorite editor is Neovim."
+    msg = "Hey Carbon, my name is Alex and my favorite editor is Neovim."
     harvested = cortex.auto_harvest_facts(msg)
     assert len(harvested) >= 2
 

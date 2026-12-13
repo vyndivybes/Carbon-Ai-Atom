@@ -430,7 +430,7 @@ def _speak_edge_native(text: str, force_edge: bool = False) -> None:
         if any('\u0900' <= ch <= '\u097f' for ch in text):
             voice = "hi-IN-MadhurNeural"
 
-        audio_path = os.path.join(tempfile.gettempdir(), f"brahma_edge_tts_{uuid.uuid4().hex}.mp3")
+        audio_path = os.path.join(tempfile.gettempdir(), f"carbon_edge_tts_{uuid.uuid4().hex}.mp3")
         try:
             communicator = edge_tts.Communicate(text, voice=voice)
             communicator.save_sync(audio_path)
@@ -446,7 +446,7 @@ def _speak_edge_native(text: str, force_edge: bool = False) -> None:
                 return
 
         _current_audio_path = audio_path
-        player_alias = f"brahma_tts_{uuid.uuid4().hex[:8]}"
+        player_alias = f"carbon_tts_{uuid.uuid4().hex[:8]}"
         _current_player_alias = player_alias
 
         # Try fast, zero-latency native Windows MCI playback first
@@ -742,7 +742,7 @@ class AttentionMonitor:
                 continue
 
             hay = f"{title} {win.get('class') or ''} {proc_name}".lower()
-            if "brahma" in hay:
+            if "carbon" in hay:
                 continue
 
             if app in {"Zoom", "Teams", "WhatsApp"} and _contains_any(hay, ("meeting", "call", "incoming", "ringing", "conference", "joined")):

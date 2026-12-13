@@ -40,5 +40,5 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     uac_admin=True,
-    icon=os.path.join(cwd, 'assets', 'Brahma_Lite_Logo.ico') if os.path.exists(os.path.join(cwd, 'assets', 'Brahma_Lite_Logo.ico')) else None,
+    icon=os.path.join(cwd, 'assets', 'Carbon_Lite_Logo.ico') if os.path.exists(os.path.join(cwd, 'assets', 'Carbon_Lite_Logo.ico')) else None,
 )

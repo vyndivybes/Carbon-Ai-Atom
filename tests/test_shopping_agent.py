@@ -125,7 +125,7 @@ def test_shopping_card_html_generation(tmp_path: Path):
     card_file = agent.generate_hud_shopping_card("65W GaN Charger", synthesis, [amz_item], [flp_item])
     assert Path(card_file).exists()
     content = Path(card_file).read_text(encoding="utf-8")
-    assert "Brahma Shopping Intelligence" in content
+    assert "Carbon Shopping Intelligence" in content
     assert "Amz GaN 65W" in content
     assert "Flp GaN 65W" in content
     assert "TOP CHOICE" in content
@@ -142,8 +142,8 @@ def test_execute_cart_or_buy():
         assert res["target"] == "pc"
         mock_web.assert_called_once_with("https://amazon.in/dp/test")
 
-    # Mobile mode test with mocked brahma_connect
-    with patch("actions.brahma_connect.connect_execute", return_value='{"success": true}') as mock_connect:
+    # Mobile mode test with mocked carbon_connect
+    with patch("actions.carbon_connect.connect_execute", return_value='{"success": true}') as mock_connect:
         res_mobile = agent.execute_cart_or_buy("https://flipkart.com/item/test", platform="flipkart", mode="phone")
         assert res_mobile["success"] is True
         assert res_mobile["target"] == "phone"

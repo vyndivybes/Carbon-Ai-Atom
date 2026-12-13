@@ -25,19 +25,19 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
 
-      - name: Build Uninstaller & BrahmaEvo
+      - name: Build Uninstaller & CarbonAtom
         run: |
           pyinstaller --noconfirm installer/Uninstall.spec
-          pyinstaller --noconfirm installer/BrahmaEvo.spec
-          Copy-Item "dist/Uninstall.exe" -Destination "dist/BrahmaEvo/Uninstall.exe" -Force
-          Copy-Item "installer/uninstall.cmd" -Destination "dist/BrahmaEvo/uninstall.cmd" -Force
-          pyinstaller --noconfirm installer/BrahmaEvo_Setup.spec
+          pyinstaller --noconfirm installer/CarbonAtom.spec
+          Copy-Item "dist/Uninstall.exe" -Destination "dist/CarbonAtom/Uninstall.exe" -Force
+          Copy-Item "installer/uninstall.cmd" -Destination "dist/CarbonAtom/uninstall.cmd" -Force
+          pyinstaller --noconfirm installer/CarbonAtom_Setup.spec
 
       - name: Upload Windows Setup Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BrahmaEvo-Windows-Setup
-          path: dist/BrahmaEvo_Setup.exe
+          name: CarbonAtom-Windows-Setup
+          path: dist/CarbonAtom_Setup.exe
 
   build-macos:
     name: Build macOS Application (.dmg)
@@ -61,7 +61,7 @@ jobs:
         run: |
           pyinstaller --noconfirm \
             --windowed \
-            --name "BrahmaEvo" \
+            --name "CarbonAtom" \
             --add-data "assets:assets" \
             --add-data "config:config" \
             --add-data "core:core" \
@@ -77,15 +77,15 @@ jobs:
           npm install --global create-dmg || true
           mkdir -p dmg_out
           if command -v create-dmg &>/dev/null; then
-            create-dmg "dist/BrahmaEvo.app" dmg_out/ || true
+            create-dmg "dist/CarbonAtom.app" dmg_out/ || true
           fi
-          cd dist && zip -r "BrahmaEvo-macOS.zip" "BrahmaEvo.app"
+          cd dist && zip -r "CarbonAtom-macOS.zip" "CarbonAtom.app"
 
       - name: Upload macOS Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BrahmaEvo-macOS
-          path: dist/BrahmaEvo-macOS.zip
+          name: CarbonAtom-macOS
+          path: dist/CarbonAtom-macOS.zip
 
   build-linux:
     name: Build Linux Portable Binary
@@ -114,7 +114,7 @@ jobs:
         run: |
           pyinstaller --noconfirm \
             --windowed \
-            --name "BrahmaEvo" \
+            --name "CarbonAtom" \
             --add-data "assets:assets" \
             --add-data "config:config" \
             --add-data "core:core" \
@@ -124,10 +124,10 @@ jobs:
             --add-data "dashboard/static:dashboard/static" \
             --add-data "workspace_store.py:." \
             main.py
-          cd dist && tar -czvf "BrahmaEvo-Linux.tar.gz" "BrahmaEvo"
+          cd dist && tar -czvf "CarbonAtom-Linux.tar.gz" "CarbonAtom"
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BrahmaEvo-Linux
-          path: dist/BrahmaEvo-Linux.tar.gz
+          name: CarbonAtom-Linux
+          path: dist/CarbonAtom-Linux.tar.gz

@@ -1,6 +1,6 @@
 """
 actions/rea_mcp_client.py
-Reverse Engineer Anything (REA) MCP Client for Brahma AI.
+Reverse Engineer Anything (REA) MCP Client for Carbon AI.
 
 Manages connection to the morluto/rea MCP server over stdio JSON-RPC 2.0.
 Supports:
@@ -117,7 +117,7 @@ class REAMCPClient:
                             "sampling": {},
                         },
                         "clientInfo": {
-                            "name": "brahma-ai",
+                            "name": "carbon-ai",
                             "version": "2.0.0",
                         },
                     },

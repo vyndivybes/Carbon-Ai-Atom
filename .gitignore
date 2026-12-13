@@ -24,13 +24,13 @@ installer/build/
 
 # Android build outputs & IDE
 tools/
-brahma-mobile-android/
+carbon-mobile-android/
 actions/android/
-brahma-connect-android/.gradle/
-brahma-connect-android/**/build/
-brahma-connect-android/local.properties
-brahma-connect-android/.idea/
-brahma-connect-android/.cxx/
+carbon-connect-android/.gradle/
+carbon-connect-android/**/build/
+carbon-connect-android/local.properties
+carbon-connect-android/.idea/
+carbon-connect-android/.cxx/
 *.apk
 *.aab
 
@@ -70,15 +70,15 @@ config/device_location_cache.json
 config/learned_rules.json
 config/organizer_history.json
 config/patch_history.json
-config/brahma_connect.json
-config/brahma_connect/devices.json
+config/carbon_connect.json
+config/carbon_connect/devices.json
 memory/calendar_events.json
 memory/long_term.json
 memory/nutrition_log.json
 ig_session.json
 api_keys.json
 email_credentials.json
-Brahma_Images/
+Carbon_Images/
 
 build/
 dist/

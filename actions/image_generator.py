@@ -1,11 +1,11 @@
 """
 actions/image_generator.py
-Neural AI Image Generation Engine for Brahma AI.
+Neural AI Image Generation Engine for Carbon AI.
 Powered by Pollinations AI & FLUX / SDXL Neural Diffusion.
 
 Generates high-resolution digital art, photorealistic portraits,
 3D renders, and concept designs directly from natural language prompts.
-Saves to Desktop/Brahma_Images, displays on the Circuit HUD, and opens automatically.
+Saves to Desktop/Carbon_Images, displays on the Circuit HUD, and opens automatically.
 """
 
 import json
@@ -72,8 +72,8 @@ def _get_output_directory(custom_path: Optional[str] = None) -> Path:
     if custom_path:
         out = Path(custom_path)
     else:
-        # Default: Desktop/Brahma_Images
-        desktop = Path.home() / "Desktop" / "Brahma_Images"
+        # Default: Desktop/Carbon_Images
+        desktop = Path.home() / "Desktop" / "Carbon_Images"
         out = desktop
     out.mkdir(parents=True, exist_ok=True)
     return out
@@ -117,7 +117,7 @@ def generate_image(
     # Prepare file name
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     clean_slug = re.sub(r"[^a-zA-Z0-9_]", "_", raw_prompt[:25]).strip("_") or "artwork"
-    image_file = out_dir / f"brahma_{clean_slug}_{timestamp}.jpg"
+    image_file = out_dir / f"carbon_{clean_slug}_{timestamp}.jpg"
 
     if player and hasattr(player, "write_log"):
         player.write_log(f"🎨 [ImageGen] Synthesizing image: '{raw_prompt}' ({style})...")

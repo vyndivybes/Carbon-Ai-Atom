@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Brahma Live Voice // Advanced Voice Mode</title>
+    <title>Carbon Live Voice // Advanced Voice Mode</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -357,7 +357,7 @@
         <div class="brand-badge">
             <div class="status-dot" id="statusDot"></div>
             <div>
-                <div class="brand-title">Brahma Live Voice</div>
+                <div class="brand-title">Carbon Live Voice</div>
                 <div class="brand-subtitle">Bidirectional Neural Duplex</div>
             </div>
         </div>
@@ -481,7 +481,7 @@
                 case "SPEAKING":
                     stateLabel.style.color = "var(--emerald-glow)";
                     ambientMesh.style.background = "radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.14) 0%, transparent 60%)";
-                    badgeSpeaker.textContent = "BRAHMA";
+                    badgeSpeaker.textContent = "CARBON";
                     subtitleBadge.className = "subtitle-badge speaking";
                     break;
                 case "INTERRUPTED":
@@ -503,7 +503,7 @@
             badgeSpeaker.textContent = speaker.toUpperCase();
             if (speaker.toUpperCase() === "YOU") {
                 subtitleBadge.className = "subtitle-badge";
-            } else if (speaker.toUpperCase() === "BRAHMA") {
+            } else if (speaker.toUpperCase() === "CARBON") {
                 subtitleBadge.className = "subtitle-badge speaking";
             }
 
@@ -784,7 +784,7 @@
                     latencyVal.textContent = msg.latency_ms + " ms";
                 }
             } else if (msg.type === "transcript") {
-                const roleName = msg.role === "user" ? "YOU" : "BRAHMA";
+                const roleName = msg.role === "user" ? "YOU" : "CARBON";
                 setSubtitles(roleName, msg.text, msg.interim);
             }
         }

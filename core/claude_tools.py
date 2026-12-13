@@ -1,7 +1,7 @@
 """
 core/claude_tools.py
 ====================
-Brahma AI - Universal Claude Code & OpenAI Codex Tooling Suite.
+Carbon AI - Universal Claude Code & OpenAI Codex Tooling Suite.
 
 Provides enterprise-grade, surgical software engineering and computation tools:
 1. bash / powershell: Unconstrained terminal execution with timeout and output truncation.
@@ -62,12 +62,12 @@ class ClaudeCodeTools:
             except Exception:
                 pass
 
-        # Fallback to current working directory or Desktop/BrahmaProjects
+        # Fallback to current working directory or Desktop/CarbonProjects
         cwd = Path.cwd()
         if (cwd / ".git").exists() or (cwd / "main.py").exists():
             return cwd
         
-        default_dir = Path.home() / "Desktop" / "BrahmaProjects"
+        default_dir = Path.home() / "Desktop" / "CarbonProjects"
         default_dir.mkdir(parents=True, exist_ok=True)
         cls._default_workspace = default_dir
         return default_dir
@@ -261,7 +261,7 @@ class ClaudeCodeTools:
                 }
 
             # Backup for safety/undo
-            backup_path = path.with_suffix(path.suffix + ".brahma_bak")
+            backup_path = path.with_suffix(path.suffix + ".carbon_bak")
             try:
                 shutil.copy2(path, backup_path)
             except Exception:
@@ -554,7 +554,7 @@ except Exception as _exc:
         elif act in ("add", "stage"):
             cmd = "git add -A"
         elif act == "commit":
-            msg = message or "chore: automated update by Brahma Dev Agent"
+            msg = message or "chore: automated update by Carbon Dev Agent"
             # Escape quotes
             safe_msg = msg.replace('"', '\\"')
             cmd = f'git add -A && git commit -m "{safe_msg}"'
@@ -615,7 +615,7 @@ except Exception as _exc:
         Each item: {"id": str, "task": str, "status": "pending"|"in_progress"|"completed"}
         """
         cls._TODO_STORE = todos
-        lines = ["[BRAHMA PLAN PROGRESS]"]
+        lines = ["[CARBON PLAN PROGRESS]"]
         for t in todos:
             status = t.get("status", "pending").lower()
             mark = " " if status == "pending" else ("-" if status == "in_progress" else "x")

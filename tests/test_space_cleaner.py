@@ -1,7 +1,7 @@
 """
 tests/test_space_cleaner.py
 ===========================
-Comprehensive unit tests for Brahma AI - Storage Sentinel & Space Cleaner Subsystem.
+Comprehensive unit tests for Carbon AI - Storage Sentinel & Space Cleaner Subsystem.
 Tests:
 - SpaceCleanerEngine singleton & lifecycle
 - Multi-drive telemetry and partition enumeration
@@ -35,7 +35,7 @@ from core.omni_planner import OmniPlanner, PlanStep
 @pytest.fixture
 def temp_junk_dir():
     """Creates a temporary sandbox directory with dummy files for safe scanning & purge testing."""
-    tmp = tempfile.mkdtemp(prefix="brahma_cleaner_test_")
+    tmp = tempfile.mkdtemp(prefix="carbon_cleaner_test_")
     test_files = []
     for i in range(5):
         fpath = Path(tmp) / f"temp_artifact_{i}.tmp"
@@ -229,7 +229,7 @@ def test_hud_assets_and_bridge():
 
     assert HUD_HTML_FILE.exists()
     content = HUD_HTML_FILE.read_text(encoding="utf-8")
-    assert "Brahma AI - Storage Sentinel" in content
+    assert "Carbon AI - Storage Sentinel" in content
     assert "drive-dropdown-menu" in content or "drive-select" in content
     assert "storage-sense" in content.lower()
     assert "spaceCleanerBridge" in content

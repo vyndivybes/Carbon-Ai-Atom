@@ -1,6 +1,6 @@
 """
 tests/test_net_sentinel.py
-Unit tests for Brahma AI Ultron NetSentinel & Autonomous Local Network Supervisor.
+Unit tests for Carbon AI Ultron NetSentinel & Autonomous Local Network Supervisor.
 Tests router inspection, network scanning, device classification, Wake-on-LAN,
 ping probing, internet health telemetry, action plugins, dynamic features, and Tier 1 intent reflexes.
 """
@@ -532,11 +532,11 @@ def test_broadcast_online_notification():
         mock_sock.getsockname.return_value = ("192.168.1.100", 0)
         mock_sock_cls.return_value.__enter__.return_value = mock_sock
 
-        res = sentinel.broadcast_online_notification(message="Brahma AI Test Beacon")
+        res = sentinel.broadcast_online_notification(message="Carbon AI Test Beacon")
         assert res["success"] is True
         assert res["packets_sent"] > 0
         assert "255.255.255.255" in res["broadcast_targets"]
-        assert res["message"] == "Brahma AI Test Beacon"
+        assert res["message"] == "Carbon AI Test Beacon"
         assert mock_sock.sendto.call_count >= 1
 
 
@@ -660,9 +660,9 @@ def test_action_and_feature_connect_all_integration():
 
 def test_mobile_companion_portal():
     """Verifies that the zero-install mobile companion portal HTML is generated with correct endpoints."""
-    from brahma_connect.gateway.mobile_portal import get_mobile_portal_html
+    from carbon_connect.gateway.mobile_portal import get_mobile_portal_html
     html = get_mobile_portal_html(host_ip="192.168.0.112", port=8765)
-    assert "BRAHMA AI" in html
+    assert "CARBON AI" in html
     assert "Mobile Companion Node" in html
     assert "192.168.0.112:8765" in html
     assert "Notification.requestPermission" in html

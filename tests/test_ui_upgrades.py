@@ -1,5 +1,5 @@
 """
-Unit Tests for Brahma UI Upgrades:
+Unit Tests for Carbon UI Upgrades:
 1. Holographic Omni-Command Palette (fuzzy filtering, commands list, actions)
 2. Live Voice-Reactive Audio Waveform Visualizer (level response, muting, ticking)
 3. Rich Code Block Parser & Markdown Formatter (_split_markdown_code_blocks, _markdown_to_html)
@@ -28,12 +28,12 @@ def test_markdown_code_block_splitting():
     text = (
         "Here is a Python function:\n"
         "```python\n"
-        "def hello_brahma():\n"
-        "    return 'Brahma Evo'\n"
+        "def hello_carbon():\n"
+        "    return 'Carbon Atom'\n"
         "```\n"
         "And here is PowerShell:\n"
         "```powershell\n"
-        "Get-Process brahma\n"
+        "Get-Process carbon\n"
         "```\n"
         "That concludes the code."
     )
@@ -45,14 +45,14 @@ def test_markdown_code_block_splitting():
 
     assert chunks[1]["type"] == "code"
     assert chunks[1]["lang"] == "PYTHON"
-    assert "def hello_brahma():" in chunks[1]["content"]
+    assert "def hello_carbon():" in chunks[1]["content"]
 
     assert chunks[2]["type"] == "text"
     assert "And here is PowerShell:" in chunks[2]["content"]
 
     assert chunks[3]["type"] == "code"
     assert chunks[3]["lang"] == "POWERSHELL"
-    assert "Get-Process brahma" in chunks[3]["content"]
+    assert "Get-Process carbon" in chunks[3]["content"]
 
     assert chunks[4]["type"] == "text"
     assert "That concludes the code." in chunks[4]["content"]

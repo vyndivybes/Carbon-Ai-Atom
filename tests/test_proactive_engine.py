@@ -84,12 +84,12 @@ def test_sensorium_coding_session_detection():
     sensorium.register_interjection_handler(lambda at, meta: alerts.append((at, meta)))
 
     sensorium.current_process_name = "Code.exe"
-    sensorium.current_window = {"title": "main.py - brahma-ai - Visual Studio Code"}
+    sensorium.current_window = {"title": "main.py - carbon-ai - Visual Studio Code"}
     sensorium._evaluate_heuristics()
 
     dev_alerts = [a for a in alerts if a[0] == "dev_session"]
     assert len(dev_alerts) == 1
-    assert dev_alerts[0][1]["project"] == "brahma-ai"
+    assert dev_alerts[0][1]["project"] == "carbon-ai"
 
 
 # ── Anticipatory Watcher Tests ─────────────────────────────────────────────────

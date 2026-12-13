@@ -65,8 +65,8 @@ class InstallThread(QThread):
             self.progress.emit(85)
             self.status.emit("Configuring application shortcuts and permissions...")
             
-            exe_path = os.path.join(self.target_dir, 'BrahmaEvo.exe')
-            ico_path = os.path.join(self.target_dir, 'assets', 'Brahma_Lite_Logo.ico')
+            exe_path = os.path.join(self.target_dir, 'CarbonAtom.exe')
+            ico_path = os.path.join(self.target_dir, 'assets', 'Carbon_Lite_Logo.ico')
             if not os.path.exists(ico_path):
                 # Fallback to any ico in assets
                 assets_dir = os.path.join(self.target_dir, 'assets')
@@ -82,14 +82,14 @@ class InstallThread(QThread):
             if self.create_desktop and os.path.exists(exe_path):
                 try:
                     desktop = shell.SpecialFolders("Desktop")
-                    shortcut_path = os.path.join(desktop, "Brahma Evo.lnk")
+                    shortcut_path = os.path.join(desktop, "Carbon Atom.lnk")
                     shortcut = shell.CreateShortCut(shortcut_path)
                     shortcut.Targetpath = exe_path
                     shortcut.WorkingDirectory = self.target_dir
                     if os.path.exists(ico_path):
                         shortcut.IconLocation = ico_path
                     shortcut.WindowStyle = 1
-                    shortcut.Description = "Brahma Evo - Autonomous AI Assistant"
+                    shortcut.Description = "Carbon Atom - Autonomous AI Assistant"
                     shortcut.save()
                 except Exception as e:
                     print(f"Failed to create desktop shortcut: {e}")
@@ -98,14 +98,14 @@ class InstallThread(QThread):
             if self.create_start_menu and os.path.exists(exe_path):
                 try:
                     start_menu = shell.SpecialFolders("Programs")
-                    shortcut_path_sm = os.path.join(start_menu, "Brahma Evo.lnk")
+                    shortcut_path_sm = os.path.join(start_menu, "Carbon Atom.lnk")
                     shortcut_sm = shell.CreateShortCut(shortcut_path_sm)
                     shortcut_sm.Targetpath = exe_path
                     shortcut_sm.WorkingDirectory = self.target_dir
                     if os.path.exists(ico_path):
                         shortcut_sm.IconLocation = ico_path
                     shortcut_sm.WindowStyle = 1
-                    shortcut_sm.Description = "Brahma Evo - Autonomous AI Assistant"
+                    shortcut_sm.Description = "Carbon Atom - Autonomous AI Assistant"
                     shortcut_sm.save()
 
                     # Start Menu Uninstall Shortcut
@@ -113,13 +113,13 @@ class InstallThread(QThread):
                     uninst_cmd = os.path.join(self.target_dir, "uninstall.cmd")
                     uninst_target = uninst_exe if os.path.exists(uninst_exe) else uninst_cmd
                     if os.path.exists(uninst_target):
-                        shortcut_path_un = os.path.join(start_menu, "Uninstall Brahma Evo.lnk")
+                        shortcut_path_un = os.path.join(start_menu, "Uninstall Carbon Atom.lnk")
                         shortcut_un = shell.CreateShortCut(shortcut_path_un)
                         shortcut_un.Targetpath = uninst_target
                         shortcut_un.WorkingDirectory = self.target_dir
                         if os.path.exists(ico_path):
                             shortcut_un.IconLocation = ico_path
-                        shortcut_un.Description = "Uninstall Brahma Evo"
+                        shortcut_un.Description = "Uninstall Carbon Atom"
                         shortcut_un.save()
                 except Exception as e:
                     print(f"Failed to create start menu shortcut: {e}")
@@ -128,14 +128,14 @@ class InstallThread(QThread):
             if self.run_startup and os.path.exists(exe_path):
                 try:
                     startup_dir = shell.SpecialFolders("Startup")
-                    shortcut_path_su = os.path.join(startup_dir, "Brahma Evo.lnk")
+                    shortcut_path_su = os.path.join(startup_dir, "Carbon Atom.lnk")
                     shortcut_su = shell.CreateShortCut(shortcut_path_su)
                     shortcut_su.Targetpath = exe_path
                     shortcut_su.WorkingDirectory = self.target_dir
                     if os.path.exists(ico_path):
                         shortcut_su.IconLocation = ico_path
                     shortcut_su.WindowStyle = 1
-                    shortcut_su.Description = "Brahma Evo Startup Daemon"
+                    shortcut_su.Description = "Carbon Atom Startup Daemon"
                     shortcut_su.save()
                 except Exception as e:
                     print(f"Failed to register startup shortcut: {e}")
@@ -143,11 +143,11 @@ class InstallThread(QThread):
             # Certified Windows Uninstaller Registry Entry
             try:
                 import winreg
-                reg_path = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\BrahmaEvo"
+                reg_path = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\CarbonAtom"
                 with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, reg_path, 0, winreg.KEY_SET_VALUE) as reg_key:
-                    winreg.SetValueEx(reg_key, "DisplayName", 0, winreg.REG_SZ, "Brahma Evo")
+                    winreg.SetValueEx(reg_key, "DisplayName", 0, winreg.REG_SZ, "Carbon Atom")
                     winreg.SetValueEx(reg_key, "DisplayVersion", 0, winreg.REG_SZ, "1.0.0")
-                    winreg.SetValueEx(reg_key, "Publisher", 0, winreg.REG_SZ, "Brahma AI")
+                    winreg.SetValueEx(reg_key, "Publisher", 0, winreg.REG_SZ, "Carbon AI")
                     winreg.SetValueEx(reg_key, "InstallLocation", 0, winreg.REG_SZ, self.target_dir)
                     if os.path.exists(ico_path):
                         winreg.SetValueEx(reg_key, "DisplayIcon", 0, winreg.REG_SZ, ico_path)
@@ -179,7 +179,7 @@ class InstallThread(QThread):
 class InstallWizard(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Brahma Evo - Setup")
+        self.setWindowTitle("Carbon Atom - Setup")
         self.resize(840, 560)
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -312,7 +312,7 @@ class InstallWizard(QWidget):
         header_bar = QHBoxLayout()
         header_bar.setContentsMargins(0, 0, 0, 6)
         
-        logo_label = QLabel("⚡ BRAHMA EVO")
+        logo_label = QLabel("⚡ CARBON ATOM")
         logo_label.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
         logo_label.setStyleSheet("color: #00e5ff; letter-spacing: 2px;")
         header_bar.addWidget(logo_label)
@@ -344,7 +344,7 @@ class InstallWizard(QWidget):
         box_layout.addWidget(self.stacked_widget, 1)
 
         # Default install destination path
-        self.install_path = os.path.join(os.environ.get('LOCALAPPDATA', os.environ.get('USERPROFILE', 'C:\\')), 'Brahma_Evo')
+        self.install_path = os.path.join(os.environ.get('LOCALAPPDATA', os.environ.get('USERPROFILE', 'C:\\')), 'Carbon_Atom')
 
         # Build pages
         self._init_page_intro()
@@ -370,15 +370,15 @@ class InstallWizard(QWidget):
         lay.setContentsMargins(10, 10, 10, 10)
         lay.setSpacing(16)
 
-        title = QLabel("Welcome to Brahma Evo Setup")
+        title = QLabel("Welcome to Carbon Atom Setup")
         title.setFont(QFont("Segoe UI", 20, QFont.Weight.Bold))
         title.setStyleSheet("color: #ffffff;")
         lay.addWidget(title)
 
         desc = QLabel(
-            "This setup wizard will guide you through installing Brahma Evo — the autonomous "
+            "This setup wizard will guide you through installing Carbon Atom — the autonomous "
             "AI assistant with local action execution, real-time voice, vision, and system control.\n\n"
-            "Brahma Evo will be installed with full hardware acceleration and optimized background "
+            "Carbon Atom will be installed with full hardware acceleration and optimized background "
             "subsystems."
         )
         desc.setFont(QFont("Segoe UI", 11))
@@ -434,7 +434,7 @@ class InstallWizard(QWidget):
         title.setStyleSheet("color: #ffffff;")
         lay.addWidget(title)
 
-        desc = QLabel("Setup will deploy Brahma Evo into the following folder. To install into a different location, click Browse.")
+        desc = QLabel("Setup will deploy Carbon Atom into the following folder. To install into a different location, click Browse.")
         desc.setFont(QFont("Segoe UI", 10))
         desc.setWordWrap(True)
         desc.setStyleSheet("color: #94a3b8;")
@@ -498,9 +498,9 @@ class InstallWizard(QWidget):
     def _browse_folder(self):
         chosen = QFileDialog.getExistingDirectory(self, "Select Installation Folder", self.txt_path.text())
         if chosen:
-            # Append Brahma_Evo subfolder if not ending with it
-            if not chosen.lower().endswith("brahma_evo"):
-                chosen = os.path.join(chosen, "Brahma_Evo")
+            # Append Carbon_Atom subfolder if not ending with it
+            if not chosen.lower().endswith("carbon_atom"):
+                chosen = os.path.join(chosen, "Carbon_Atom")
             self.txt_path.setText(chosen)
 
     def _on_path_changed(self, new_path: str):
@@ -548,7 +548,7 @@ class InstallWizard(QWidget):
         oc_lay = QVBoxLayout(options_card)
         oc_lay.setSpacing(12)
 
-        self.chk_desktop = QCheckBox("Create Desktop Shortcut (with Brahma Evo Logo)")
+        self.chk_desktop = QCheckBox("Create Desktop Shortcut (with Carbon Atom Logo)")
         self.chk_desktop.setChecked(True)
         oc_lay.addWidget(self.chk_desktop)
 
@@ -556,7 +556,7 @@ class InstallWizard(QWidget):
         self.chk_start_menu.setChecked(True)
         oc_lay.addWidget(self.chk_start_menu)
 
-        self.chk_startup = QCheckBox("Launch Brahma Evo automatically when Windows starts")
+        self.chk_startup = QCheckBox("Launch Carbon Atom automatically when Windows starts")
         self.chk_startup.setChecked(False)
         oc_lay.addWidget(self.chk_startup)
 
@@ -599,7 +599,7 @@ class InstallWizard(QWidget):
         lay.setContentsMargins(10, 10, 10, 10)
         lay.setSpacing(16)
 
-        title = QLabel("Installing Brahma Evo")
+        title = QLabel("Installing Carbon Atom")
         title.setFont(QFont("Segoe UI", 18, QFont.Weight.Bold))
         title.setStyleSheet("color: #ffffff;")
         lay.addWidget(title)
@@ -623,7 +623,7 @@ class InstallWizard(QWidget):
 
         lay.addStretch()
 
-        tip_label = QLabel("💡 Tip: Brahma Evo features integrated Voice, Vision, and local AI automation.")
+        tip_label = QLabel("💡 Tip: Carbon Atom features integrated Voice, Vision, and local AI automation.")
         tip_label.setFont(QFont("Segoe UI", 9))
         tip_label.setStyleSheet("color: #64748b; font-style: italic;")
         lay.addWidget(tip_label)
@@ -643,7 +643,7 @@ class InstallWizard(QWidget):
         lay.addWidget(icon_title)
 
         desc = QLabel(
-            "Brahma Evo has been successfully installed on your computer.\n"
+            "Carbon Atom has been successfully installed on your computer.\n"
             "The application may be launched by selecting the installed shortcuts."
         )
         desc.setFont(QFont("Segoe UI", 11))
@@ -655,7 +655,7 @@ class InstallWizard(QWidget):
         finish_card.setStyleSheet("background: rgba(0, 229, 255, 0.05); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: 10px; padding: 14px;")
         fc_lay = QVBoxLayout(finish_card)
         
-        self.chk_launch = QCheckBox("Launch Brahma Evo now")
+        self.chk_launch = QCheckBox("Launch Carbon Atom now")
         self.chk_launch.setChecked(True)
         self.chk_launch.setFont(QFont("Segoe UI", 11, QFont.Weight.Bold))
         fc_lay.addWidget(self.chk_launch)
@@ -696,10 +696,10 @@ class InstallWizard(QWidget):
     # ── Installation Execution ───────────────────────────────────────────────
     def start_installation(self):
         self.stacked_widget.setCurrentIndex(3)
-        source_dir = os.path.join(self.base_dir, 'BrahmaEvo')
+        source_dir = os.path.join(self.base_dir, 'CarbonAtom')
         if not os.path.exists(source_dir):
-            # Check dist/BrahmaEvo or payload
-            dist_cand = os.path.join(self.base_dir, 'dist', 'BrahmaEvo')
+            # Check dist/CarbonAtom or payload
+            dist_cand = os.path.join(self.base_dir, 'dist', 'CarbonAtom')
             if os.path.exists(dist_cand):
                 source_dir = dist_cand
             else:
@@ -729,7 +729,7 @@ class InstallWizard(QWidget):
 
     def _on_finish_clicked(self):
         if self.chk_launch.isChecked():
-            exe_path = os.path.join(self.install_path, 'BrahmaEvo.exe')
+            exe_path = os.path.join(self.install_path, 'CarbonAtom.exe')
             if os.path.exists(exe_path):
                 os.startfile(exe_path)
         self.close()

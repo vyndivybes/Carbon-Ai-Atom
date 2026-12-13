@@ -12,7 +12,7 @@ def test_flowstate_models():
         name="code.exe",
         exe_path="C:\\Users\\Test\\Code.exe",
         title="VS Code",
-        cwd="D:\\projects\\brahma"
+        cwd="D:\\projects\\carbon"
     )
     d = app.to_dict()
     assert d["name"] == "code.exe"
@@ -24,7 +24,7 @@ def test_flowstate_models():
         created_str="2026-10-04 12:00:00",
         apps=[app],
         chrome_tabs=["https://github.com", "https://amazon.in"],
-        vscode_workspaces=["D:\\projects\\brahma"]
+        vscode_workspaces=["D:\\projects\\carbon"]
     )
     snap_dict = snap.to_dict()
     assert snap_dict["name"] == "Test Snap"
@@ -104,7 +104,7 @@ def test_intent_dispatcher_flowstate_reflexes():
     assert r4.parameters.get("name") == "dev sprint"
 
     # Natural snapshot phrasing with filler words and wake word
-    r6 = dispatcher.match_instant_reflex("brahma snapshot this current workspace as")
+    r6 = dispatcher.match_instant_reflex("carbon snapshot this current workspace as")
     assert r6 is not None
     assert r6.tier == 1
     assert r6.intent == "flowstate"
@@ -114,7 +114,7 @@ def test_intent_dispatcher_flowstate_reflexes():
     # Verify Dynamic Registry does NOT falsely match generic words
     from core.dynamic_registry import DynamicToolRegistry
     DynamicToolRegistry.initialize()
-    assert DynamicToolRegistry.find_matching_skill("brahma snapshot this current workspace as") is None
+    assert DynamicToolRegistry.find_matching_skill("carbon snapshot this current workspace as") is None
     assert DynamicToolRegistry.find_matching_skill("check current stock prices") is None
 
 

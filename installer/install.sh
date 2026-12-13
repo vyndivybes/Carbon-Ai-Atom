@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Brahma Evo - Universal macOS & Linux Installer
+# Carbon Atom - Universal macOS & Linux Installer
 # ==============================================================================
 set -e
 
@@ -12,7 +12,7 @@ NC='\033[0m' # No Color
 
 echo -e "${CYAN}"
 echo "==============================================================="
-echo "               BRAHMA EVO - AI ASSISTANT SETUP                 "
+echo "               CARBON ATOM - AI ASSISTANT SETUP                 "
 echo "                macOS & Linux Universal Installer              "
 echo "==============================================================="
 echo -e "${NC}"
@@ -49,7 +49,7 @@ if [ -z "$PYTHON_BIN" ]; then
 fi
 
 # 2. Setup Virtual Environment
-INSTALL_DIR="$HOME/.brahma-evo"
+INSTALL_DIR="$HOME/.carbon-atom"
 echo -e "${YELLOW}[2/5] Setting up virtual environment at $INSTALL_DIR...${NC}"
 mkdir -p "$INSTALL_DIR"
 
@@ -77,7 +77,7 @@ echo -e "${YELLOW}[4/5] Configuring system shortcuts & launchers...${NC}"
 
 if [ "$OS_TYPE" = "Darwin" ]; then
     # --- macOS Setup ---
-    APP_BUNDLE="$HOME/Applications/Brahma Evo.app"
+    APP_BUNDLE="$HOME/Applications/Carbon Atom.app"
     mkdir -p "$HOME/Applications"
     mkdir -p "$APP_BUNDLE/Contents/MacOS"
     mkdir -p "$APP_BUNDLE/Contents/Resources"
@@ -89,15 +89,15 @@ if [ "$OS_TYPE" = "Darwin" ]; then
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>Brahma Evo</string>
+    <string>Carbon Atom</string>
     <key>CFBundleExecutable</key>
-    <string>BrahmaEvo</string>
+    <string>CarbonAtom</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>com.titech.brahmaevo</string>
+    <string>com.titech.carbonatom</string>
     <key>CFBundleName</key>
-    <string>Brahma Evo</string>
+    <string>Carbon Atom</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -111,17 +111,17 @@ if [ "$OS_TYPE" = "Darwin" ]; then
 EOF
 
     # Launcher wrapper
-    cat <<EOF > "$APP_BUNDLE/Contents/MacOS/BrahmaEvo"
+    cat <<EOF > "$APP_BUNDLE/Contents/MacOS/CarbonAtom"
 #!/bin/bash
 export PATH="/usr/local/bin:/opt/homebrew/bin:\$PATH"
 cd "$INSTALL_DIR"
 exec "$INSTALL_DIR/venv/bin/python" "$INSTALL_DIR/main.py" "\$@"
 EOF
-    chmod +x "$APP_BUNDLE/Contents/MacOS/BrahmaEvo"
+    chmod +x "$APP_BUNDLE/Contents/MacOS/CarbonAtom"
 
     # Copy Icon if available
-    if [ -f "$INSTALL_DIR/assets/Brahma_Lite_Logo.ico" ]; then
-        cp "$INSTALL_DIR/assets/Brahma_Lite_Logo.ico" "$APP_BUNDLE/Contents/Resources/AppIcon.icns" 2>/dev/null || true
+    if [ -f "$INSTALL_DIR/assets/Carbon_Lite_Logo.ico" ]; then
+        cp "$INSTALL_DIR/assets/Carbon_Lite_Logo.ico" "$APP_BUNDLE/Contents/Resources/AppIcon.icns" 2>/dev/null || true
     fi
 
     echo -e "${GREEN}✓ Created macOS application bundle: $APP_BUNDLE${NC}"
@@ -134,49 +134,49 @@ else
     mkdir -p "$ICONS_DIR"
 
     # Copy Icon
-    if [ -f "$INSTALL_DIR/assets/Brahma_Lite_Logo.ico" ]; then
-        cp "$INSTALL_DIR/assets/Brahma_Lite_Logo.ico" "$ICONS_DIR/brahma-evo.ico" 2>/dev/null || true
+    if [ -f "$INSTALL_DIR/assets/Carbon_Lite_Logo.ico" ]; then
+        cp "$INSTALL_DIR/assets/Carbon_Lite_Logo.ico" "$ICONS_DIR/carbon-atom.ico" 2>/dev/null || true
     fi
 
     # Create .desktop file
-    cat <<EOF > "$APPS_DIR/brahma-evo.desktop"
+    cat <<EOF > "$APPS_DIR/carbon-atom.desktop"
 [Desktop Entry]
 Type=Application
-Name=Brahma Evo
+Name=Carbon Atom
 Comment=Autonomous AI Desktop Assistant
 Exec=$INSTALL_DIR/venv/bin/python $INSTALL_DIR/main.py
-Icon=$ICONS_DIR/brahma-evo.ico
+Icon=$ICONS_DIR/carbon-atom.ico
 Terminal=false
 Categories=Utility;AudioVideo;Development;
 StartupNotify=true
 EOF
-    chmod +x "$APPS_DIR/brahma-evo.desktop"
-    echo -e "${GREEN}✓ Created Linux desktop entry: $APPS_DIR/brahma-evo.desktop${NC}"
+    chmod +x "$APPS_DIR/carbon-atom.desktop"
+    echo -e "${GREEN}✓ Created Linux desktop entry: $APPS_DIR/carbon-atom.desktop${NC}"
 fi
 
 # 5. CLI Global Command
 BIN_DIR="$HOME/.local/bin"
 mkdir -p "$BIN_DIR"
-cat <<EOF > "$BIN_DIR/brahma"
+cat <<EOF > "$BIN_DIR/carbon"
 #!/bin/bash
 cd "$INSTALL_DIR"
 exec "$INSTALL_DIR/venv/bin/python" "$INSTALL_DIR/main.py" "\$@"
 EOF
-chmod +x "$BIN_DIR/brahma"
+chmod +x "$BIN_DIR/carbon"
 
 echo -e "${YELLOW}[5/5] Finalizing installation...${NC}"
 echo ""
 echo -e "${GREEN}===============================================================${NC}"
-echo -e "${GREEN}       Brahma Evo has been successfully installed!             ${NC}"
+echo -e "${GREEN}       Carbon Atom has been successfully installed!             ${NC}"
 echo -e "${GREEN}===============================================================${NC}"
 echo ""
-echo -e "You can launch Brahma Evo by:"
+echo -e "You can launch Carbon Atom by:"
 if [ "$OS_TYPE" = "Darwin" ]; then
-    echo -e "  1. Opening ${CYAN}Brahma Evo${NC} in your Applications folder."
-    echo -e "  2. Running ${CYAN}brahma${NC} in your terminal (ensure ~/.local/bin is in PATH)."
+    echo -e "  1. Opening ${CYAN}Carbon Atom${NC} in your Applications folder."
+    echo -e "  2. Running ${CYAN}carbon${NC} in your terminal (ensure ~/.local/bin is in PATH)."
 else
-    echo -e "  1. Launching ${CYAN}Brahma Evo${NC} from your Application Menu / Dash."
-    echo -e "  2. Running ${CYAN}brahma${NC} in your terminal (ensure ~/.local/bin is in PATH)."
+    echo -e "  1. Launching ${CYAN}Carbon Atom${NC} from your Application Menu / Dash."
+    echo -e "  2. Running ${CYAN}carbon${NC} in your terminal (ensure ~/.local/bin is in PATH)."
 fi
 echo -e "To uninstall anytime, run: ${CYAN}bash $INSTALL_DIR/installer/uninstall.sh${NC}"
 echo ""

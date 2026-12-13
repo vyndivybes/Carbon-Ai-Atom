@@ -1,6 +1,6 @@
-"""Windows-only webcam and microphone smoke test for Brahma AI Evo.
+"""Windows-only webcam and microphone smoke test for Carbon AI Atom.
 
-Run from the repository root with Brahma closed:
+Run from the repository root with Carbon closed:
     python tools/windows_av_smoke_test.py
 
 The test opens the default webcam and microphone briefly. It does not save,

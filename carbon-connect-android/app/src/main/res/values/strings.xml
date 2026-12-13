@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Carbon Atom Connect</string>
+    <string name="accessibility_service_description">Carbon Atom Connect accessibility bridge for device control setup.</string>
+</resources>

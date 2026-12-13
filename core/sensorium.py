@@ -1,5 +1,5 @@
 """
-Brahma Passive Sensorium Engine (v2)
+Carbon Passive Sensorium Engine (v2)
 An omnipresent background telemetry and perception daemon.
 Continuously senses user context, active task dwell time, system vitals,
 and user idle state with zero performance overhead.
@@ -78,7 +78,7 @@ class PassiveSensorium:
         if self._running:
             return
         self._running = True
-        self._thread = threading.Thread(target=self._loop, name="BrahmaSensorium", daemon=True)
+        self._thread = threading.Thread(target=self._loop, name="CarbonSensorium", daemon=True)
         self._thread.start()
 
     def stop(self):
@@ -243,7 +243,7 @@ class PassiveSensorium:
         # Proactive: Development / Coding Session Detection
         is_dev = any(p in proc_lower for p in ("code.exe", "cursor.exe", "pycharm64.exe", "idea64.exe", "devenv.exe"))
         if is_dev:
-            # Extract project name from editor title e.g. "main.py - brahma - Visual Studio Code"
+            # Extract project name from editor title e.g. "main.py - carbon - Visual Studio Code"
             raw_title = self.current_window.get("title", "")
             project = ""
             if " - " in raw_title:
