@@ -23,22 +23,37 @@ from core.dynamic_registry import DynamicToolRegistry
 
 logger = logging.getLogger("SkillForge")
 
+import shutil
+import tempfile
+
 CONFIG_DIR = get_user_data_dir() / "config"
 API_CONFIG_PATH = CONFIG_DIR / "api_keys.json"
+FORGE_BACKUPS_DIR = CONFIG_DIR / "forge_backups"
+FORGE_HISTORY_FILE = CONFIG_DIR / "forge_history.json"
+
+RESERVED_SKILL_NAMES = {
+    "__init__", "main", "ui", "sys", "os", "core", "actions", "agent", "features",
+    "carbon_ui", "carbon_app", "secrets_vault", "skill_forge", "skill_crucible",
+}
+
+
+def _sanitize_skill_identifier(raw_name: str, fallback: str = "custom_skill") -> str:
+    cleaned = re.sub(r"[^a-z0-9_]", "_", (raw_name or "").lower()).strip("_")
+    if not cleaned or not cleaned[0].isalpha():
+        cleaned = f"skill_{cleaned}" if cleaned else fallback
+    cleaned = cleaned[:64].rstrip("_")
+    if cleaned in RESERVED_SKILL_NAMES:
+        cleaned = f"custom_{cleaned}"
+    return cleaned
 
 
 def _get_gemini_api_key() -> str:
-    """Retrieves the Gemini API key from api_keys.json or environment variables."""
-    if API_CONFIG_PATH.exists():
-        try:
-            with open(API_CONFIG_PATH, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                key = data.get("gemini_api_key", "").strip()
-                if key:
-                    return key
-        except Exception:
-            pass
-    return (os.environ.get("GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")).strip()
+    """Retrieves the Gemini API key via SecretsVault (env, keychain, encrypted vault, or legacy JSON)."""
+    try:
+        from core.secrets_vault import get_gemini_api_key
+        return get_gemini_api_key(API_CONFIG_PATH if API_CONFIG_PATH.exists() else None)
+    except Exception:
+        return ""
 
 
 class SkillForge:
@@ -72,7 +87,10 @@ class SkillForge:
         manifest = synthesis["manifest"]
         code = synthesis["code"]
         test_cases = synthesis.get("test_cases", [{"input": {}}])
-        actual_name = manifest.get("name", name_hint or "custom_skill")
+        actual_name = _sanitize_skill_identifier(
+            str(manifest.get("name") or name_hint or "custom_skill"),
+            fallback=_sanitize_skill_identifier(name_hint or "custom_skill"),
+        )
 
         # 2. Iterative Verification & Self-Repair Loop
         for attempt in range(max_repair_attempts + 1):
@@ -159,9 +177,26 @@ class SkillForge:
 
         # Primary native module: features/{actual_name}.py
         feature_py_file = features_dir / f"{actual_name}.py"
+        backup_file: Optional[Path] = None
+        existed_before = feature_py_file.exists()
         try:
-            with open(feature_py_file, "w", encoding="utf-8") as f:
-                f.write(feature_code)
+            if existed_before:
+                FORGE_BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
+                stamp = int(time.time() * 1000)
+                backup_file = FORGE_BACKUPS_DIR / f"{actual_name}.bak_{stamp}.py"
+                shutil.copy2(feature_py_file, backup_file)
+
+            # Atomic write for feature module
+            fd, tmp_py = tempfile.mkstemp(dir=str(features_dir), prefix=f".{actual_name}_", suffix=".py")
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write(feature_code)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp_py, feature_py_file)
+            finally:
+                if os.path.exists(tmp_py):
+                    os.remove(tmp_py)
 
             # Update features/__init__.py for self-evolving codebase integration
             init_file = features_dir / "__init__.py"
@@ -189,16 +224,97 @@ class SkillForge:
             if not DynamicToolRegistry.has_tool(actual_name):
                 raise RuntimeError(f"Generated feature '{actual_name}' was not registered.")
 
+            cls._record_forge_history(
+                skill_name=actual_name,
+                skill_path=feature_py_file,
+                backup_path=backup_file,
+                existed_before=existed_before,
+            )
+
             return {
                 "success": True,
                 "name": actual_name,
                 "description": manifest.get("description", ""),
                 "skill_path": str(feature_py_file),
+                "backup_path": str(backup_file) if backup_file else None,
                 "message": f"Successfully forged and activated native feature '{actual_name}'! Verified via Crucible sandbox.",
                 "manifest": manifest,
             }
         except Exception as e:
+            if backup_file and backup_file.exists():
+                try:
+                    shutil.copy2(backup_file, feature_py_file)
+                except Exception:
+                    pass
+            elif not existed_before and feature_py_file.exists():
+                try:
+                    feature_py_file.unlink()
+                except Exception:
+                    pass
             return {"success": False, "message": f"Failed saving synthesized feature: {e}"}
+
+    @classmethod
+    def _record_forge_history(
+        cls,
+        *,
+        skill_name: str,
+        skill_path: Path,
+        backup_path: Optional[Path],
+        existed_before: bool,
+    ) -> None:
+        try:
+            CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+            history: List[Dict[str, Any]] = []
+            if FORGE_HISTORY_FILE.exists():
+                history = json.loads(FORGE_HISTORY_FILE.read_text(encoding="utf-8"))
+            history.append(
+                {
+                    "name": skill_name,
+                    "skill_path": str(skill_path),
+                    "backup_path": str(backup_path) if backup_path else None,
+                    "existed_before": existed_before,
+                    "timestamp": time.time(),
+                    "status": "active",
+                }
+            )
+            FORGE_HISTORY_FILE.write_text(json.dumps(history, indent=2), encoding="utf-8")
+        except Exception as exc:
+            logger.debug(f"[Forge] Could not record forge history: {exc}")
+
+    @classmethod
+    def rollback_skill(cls, skill_name: str) -> Dict[str, Any]:
+        """Rolls back a forged skill to its previous snapshot (or removes it if newly created)."""
+        clean_name = _sanitize_skill_identifier(skill_name)
+        if not FORGE_HISTORY_FILE.exists():
+            return {"success": False, "message": "No forge history available."}
+        try:
+            history = json.loads(FORGE_HISTORY_FILE.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return {"success": False, "message": f"Could not read forge history: {exc}"}
+
+        for entry in reversed(history):
+            if entry.get("name") == clean_name and entry.get("status") == "active":
+                target = Path(entry["skill_path"])
+                backup_str = entry.get("backup_path")
+                try:
+                    if entry.get("existed_before") and backup_str and Path(backup_str).exists():
+                        shutil.copy2(Path(backup_str), target)
+                        action = "restored previous snapshot"
+                    else:
+                        if target.exists():
+                            target.unlink()
+                        pkg_dir = target.parent / clean_name
+                        if pkg_dir.exists() and pkg_dir.is_dir():
+                            shutil.rmtree(pkg_dir)
+                        action = "removed newly forged skill"
+                    entry["status"] = "rolled_back"
+                    FORGE_HISTORY_FILE.write_text(json.dumps(history, indent=2), encoding="utf-8")
+                    DynamicToolRegistry._skills.pop(clean_name, None)
+                    return {"success": True, "name": clean_name, "message": f"Rolled back '{clean_name}' ({action})."}
+                except Exception as exc:
+                    return {"success": False, "message": f"Rollback failed: {exc}"}
+
+        return {"success": False, "message": f"No active forge record found for '{clean_name}'."}
 
     @classmethod
     def _parse_json_response(cls, text: str) -> Dict[str, Any]:

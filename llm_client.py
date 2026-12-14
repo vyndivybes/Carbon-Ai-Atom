@@ -65,11 +65,8 @@ class UnifiedAIClient:
     def _get_gemini_client(self):
         try:
             from google import genai
-            api_keys_path = get_user_data_dir() / "config" / "api_keys.json"
-            if not api_keys_path.exists():
-                return None
-            with open(api_keys_path, "r", encoding="utf-8") as f:
-                key = json.load(f).get("gemini_api_key", "").strip()
+            from core.secrets_vault import get_secret
+            key = get_secret("gemini_api_key")
             if not key:
                 return None
             return genai.Client(api_key=key, http_options={"api_version": "v1beta"})

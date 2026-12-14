@@ -30,27 +30,32 @@ BACKUPS_DIR = CONFIG_DIR / "patch_backups"
 API_CONFIG_PATH = CONFIG_DIR / "api_keys.json"
 
 
-def _get_gemini_api_key() -> str:
-    """Retrieves the Gemini API key from api_keys.json or environment variables."""
-    if API_CONFIG_PATH.exists():
-        try:
-            with open(API_CONFIG_PATH, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                key = data.get("gemini_api_key", "").strip()
-                if key:
-                    return key
-        except Exception:
-            pass
-    return (os.environ.get("GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")).strip()
+import hashlib
+import tempfile
 
-# Core files strictly protected from modification to prevent self-destruction
+
+def _get_gemini_api_key() -> str:
+    """Retrieves the Gemini API key via SecretsVault (env, keychain, encrypted vault, or legacy JSON)."""
+    try:
+        from core.secrets_vault import get_gemini_api_key
+        return get_gemini_api_key(API_CONFIG_PATH if API_CONFIG_PATH.exists() else None)
+    except Exception:
+        return ""
+
+# Core files strictly protected from autonomous modification to prevent self-destruction or guard bypass
 PROTECTED_CORE_FILES = {
     "boot_sentry.py",
     "auto_heal_engine.py",
+    "secrets_vault.py",
+    "skill_crucible.py",
+    "skill_forge.py",
     "setup.py",
+    "pyproject.toml",
     "requirements.txt",
+    "requirements-dev.txt",
     "version.txt",
     "install_wizard.py",
+    "CarbonAtom.spec",
 }
 
 
@@ -271,31 +276,62 @@ class TracebackAnalyzer:
 # ── 2. Safety Sandbox & Rollback Manager ────────────────────────────────────
 
 class SafetySandbox:
-    """Manages atomic backups, AST parsing, compilation tests, and instant rollback."""
+    """Manages atomic backups, AST parsing, security guardrails, compilation tests, and instant rollback."""
+
+    @staticmethod
+    def sha256_file(file_path: Path) -> str:
+        return hashlib.sha256(file_path.read_bytes()).hexdigest()
 
     @staticmethod
     def create_backup(file_path: Path) -> Path:
         BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
-        stamp = int(time.time())
+        stamp = int(time.time() * 1000)
         backup_name = f"{file_path.stem}.bak_{stamp}{file_path.suffix}"
         backup_path = BACKUPS_DIR / backup_name
         shutil.copy2(file_path, backup_path)
         return backup_path
 
     @staticmethod
-    def validate_code(code_str: str, file_name: str = "<staging>") -> Tuple[bool, Optional[str]]:
-        """Validates that candidate code parses into a valid Python AST without syntax errors."""
+    def validate_code(
+        code_str: str,
+        file_name: str = "<staging>",
+        replacement_chunk: Optional[str] = None,
+    ) -> Tuple[bool, Optional[str]]:
+        """Validates syntax of full staged module and checks replacement_chunk against AST security guardrails."""
         try:
             ast.parse(code_str, filename=file_name)
-            return True, None
         except SyntaxError as e:
             return False, f"Syntax Error on line {e.lineno}: {e.msg}"
         except Exception as e:
             return False, f"Validation Error: {e}"
 
+        if replacement_chunk:
+            import textwrap
+            from core.skill_crucible import SkillCrucible
+
+            dedented = textwrap.dedent(replacement_chunk).strip()
+            chunk_tree = None
+            for candidate in (dedented, f"def _patch_scope():\n" + textwrap.indent(dedented, "    ")):
+                try:
+                    chunk_tree = ast.parse(candidate, filename="<patch_chunk>")
+                    break
+                except SyntaxError:
+                    continue
+            if chunk_tree is not None:
+                sec_ok, sec_err = SkillCrucible.scan_security_ast(chunk_tree)
+                if not sec_ok:
+                    return False, sec_err
+            else:
+                low = replacement_chunk.lower()
+                for forbidden in ("secrets.vault", ".vault_key", "api_keys.json", "eval(", "exec(", "__import__("):
+                    if forbidden in low:
+                        return False, f"Security Violation: Prohibited pattern '{forbidden}' in replacement patch."
+
+        return True, None
+
     @staticmethod
     def rollback_patch(patch_id: str) -> Dict[str, Any]:
-        """Rolls back an applied patch by its ID."""
+        """Atomically rolls back an applied patch by its ID after verifying backup SHA-256 integrity."""
         history = SafetySandbox._load_history()
         for entry in reversed(history):
             if entry.get("patch_id") == patch_id or patch_id == "latest":
@@ -306,8 +342,19 @@ class SafetySandbox:
                 if not backup.exists() or not target.exists():
                     return {"success": False, "message": f"Backup file '{backup}' missing."}
 
+                expected_sha = entry.get("original_sha256")
+                if expected_sha and SafetySandbox.sha256_file(backup) != expected_sha:
+                    return {"success": False, "message": "Backup integrity check (SHA-256) failed; aborting rollback."}
+
                 try:
-                    shutil.copy2(backup, target)
+                    fd, tmp_restore = tempfile.mkstemp(dir=str(target.parent), prefix=f".rollback_{target.stem}_")
+                    os.close(fd)
+                    try:
+                        shutil.copy2(backup, tmp_restore)
+                        os.replace(tmp_restore, target)
+                    finally:
+                        if os.path.exists(tmp_restore):
+                            os.remove(tmp_restore)
                     entry["status"] = "rolled_back"
                     entry["rolled_back_at"] = time.time()
                     SafetySandbox._save_history(history)
@@ -562,11 +609,15 @@ class AutoHealEngine:
                 "parsed": parsed,
             }
 
-        # 8. Pre-flight AST Syntax validation
-        valid, syntax_err = SafetySandbox.validate_code(staged_source, file_name=target_path.name)
+        # 8. Pre-flight AST Syntax & Security validation
+        valid, syntax_err = SafetySandbox.validate_code(
+            staged_source,
+            file_name=target_path.name,
+            replacement_chunk=replacement_chunk,
+        )
         if not valid:
             logger.error(f"[AutoHeal] Patch rejected by SafetySandbox: {syntax_err}")
-            err_msg = f"Safety Guard: Patch rejected due to syntax error: {syntax_err}"
+            err_msg = f"Safety Guard: Patch rejected: {syntax_err}"
             if player and hasattr(player, "update_task_workspace"):
                 player.update_task_workspace(status="AST Rejected", output=err_msg, percent=0)
             return {
@@ -586,11 +637,20 @@ class AutoHealEngine:
                 "message": f"Dry-run passed syntax validation for {target_path.name}.",
             }
 
-        # 9. Create atomic backup & commit patch
+        # 9. Create atomic backup & commit patch via atomic os.replace
         backup_path = SafetySandbox.create_backup(target_path)
+        original_sha256 = SafetySandbox.sha256_file(backup_path)
         try:
-            with open(target_path, "w", encoding="utf-8") as f:
-                f.write(staged_source)
+            fd, tmp_patch = tempfile.mkstemp(dir=str(target_path.parent), prefix=f".heal_{target_path.stem}_")
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write(staged_source)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp_patch, target_path)
+            finally:
+                if os.path.exists(tmp_patch):
+                    os.remove(tmp_patch)
         except Exception as e:
             shutil.copy2(backup_path, target_path)
             err_msg = f"File write failed, restored backup: {e}"
@@ -615,6 +675,8 @@ class AutoHealEngine:
             "timestamp": time.time(),
             "target_file": str(target_path),
             "backup_path": str(backup_path),
+            "original_sha256": original_sha256,
+            "patched_sha256": SafetySandbox.sha256_file(target_path),
             "line_number": line_num,
             "exception_fixed": f"{parsed.get('exception_type')}: {parsed.get('exception_message')}",
             "explanation": explanation,

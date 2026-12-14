@@ -47,8 +47,11 @@ a = Analysis(
 excluded_files = [
     'ig_browser_profile',
     'patch_backups',
+    'forge_backups',
     'patch_history.json',
     'api_keys.json',
+    'secrets.vault',
+    '.vault_key',
     'ig_session.json',
     'email_credentials.json',
     'identity.json',

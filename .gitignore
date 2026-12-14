@@ -55,6 +55,9 @@ config/.desktop_shortcut_created
 .env.*
 *.env
 config/api_keys.json
+config/secrets.vault
+config/.vault_key
+config/forge_backups/
 config/email_credentials.json
 config/ig_session.json
 config/spotify-config.json

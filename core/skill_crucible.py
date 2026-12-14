@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("SkillCrucible")
 
-# Dangerous calls and patterns that synthetic skills must NEVER execute
+# Dangerous string literals / file references that synthetic skills must NEVER touch
 BANNED_AST_PATTERNS = [
     # Destructive disk / partition commands
     "format c:",
@@ -31,15 +31,53 @@ BANNED_AST_PATTERNS = [
     "diskpart",
     "vssadmin",
     "bcdedit",
+    "rm -rf /",
     # System32 destruction
     "system32",
     "syswow64",
-    # Self-destruction of Carbon AI core
+    # Self-destruction or tampering of Carbon AI core & credential stores
     "boot_sentry",
     "auto_heal_engine",
     "install_wizard",
     "build_exe",
+    "secrets_vault",
+    "secrets.vault",
+    ".vault_key",
+    "api_keys.json",
+    "ig_session.json",
+    "email_credentials.json",
 ]
+
+BANNED_IMPORTS = {
+    "ctypes",
+    "winreg",
+    "keyring",
+    "pty",
+}
+
+BANNED_CALL_NAMES = {
+    "eval",
+    "exec",
+    "compile",
+    "__import__",
+}
+
+BANNED_ATTR_CALLS = {
+    ("os", "system"),
+    ("os", "popen"),
+    ("os", "spawnl"),
+    ("os", "spawnle"),
+    ("os", "spawnlp"),
+    ("os", "spawnv"),
+    ("os", "spawnve"),
+    ("os", "execv"),
+    ("os", "execve"),
+    ("os", "execl"),
+    ("shutil", "rmtree"),
+    ("importlib", "import_module"),
+}
+
+SUBPROCESS_SHELL_CALLS = {"Popen", "run", "call", "check_call", "check_output"}
 
 STANDARD_LIB_MODULES = {
     "abc", "argparse", "array", "ast", "asyncio", "base64", "binascii", "bisect",
@@ -97,8 +135,77 @@ class SkillCrucible:
     """Verifies and stress-tests synthetic skills before deployment."""
 
     @staticmethod
+    def scan_security_ast(tree: ast.AST) -> Tuple[bool, Optional[str]]:
+        """Scans an AST for prohibited imports, dynamic execution, shell injection, and credential access."""
+        alias_map: Dict[str, str] = {}
+
+        protected_modules = BANNED_IMPORTS | {
+            "secrets_vault",
+            "skill_crucible",
+            "skill_forge",
+            "auto_heal_engine",
+            "boot_sentry",
+        }
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    parts = set(alias.name.split("."))
+                    if parts & protected_modules:
+                        return False, f"Security Violation: Prohibited module import '{alias.name}'."
+                    root = alias.name.split(".")[0]
+                    alias_map[alias.asname or root] = root
+            elif isinstance(node, ast.ImportFrom):
+                mod = node.module or ""
+                parts = set(mod.split(".")) if mod else set()
+                if parts & protected_modules:
+                    return False, f"Security Violation: Prohibited module import '{mod}'."
+                root = mod.split(".")[0] if mod else ""
+                for alias in node.names:
+                    if alias.name in protected_modules:
+                        return False, f"Security Violation: Prohibited module import '{mod}.{alias.name}'."
+                    bound = alias.asname or alias.name
+                    if (root, alias.name) in BANNED_ATTR_CALLS or alias.name in BANNED_CALL_NAMES:
+                        return False, f"Security Violation: Prohibited symbol import '{mod}.{alias.name}'."
+                    alias_map[bound] = f"{root}.{alias.name}" if root else alias.name
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                val_lower = node.value.lower()
+                for banned in BANNED_AST_PATTERNS:
+                    if banned in val_lower:
+                        return False, f"Security Violation: Prohibited term or protected resource '{banned}' detected."
+
+            elif isinstance(node, ast.Call):
+                func = node.func
+                if isinstance(func, ast.Name):
+                    if func.id in BANNED_CALL_NAMES:
+                        return False, f"Security Violation: Dynamic code execution '{func.id}()' is prohibited."
+                    mapped = alias_map.get(func.id, "")
+                    if "." in mapped:
+                        mod_root, fn_name = mapped.split(".", 1)
+                        if (mod_root, fn_name) in BANNED_ATTR_CALLS:
+                            return False, f"Security Violation: Prohibited OS call '{mapped}()'."
+                        if mod_root == "subprocess" and fn_name in SUBPROCESS_SHELL_CALLS:
+                            for kw in node.keywords:
+                                if kw.arg == "shell" and isinstance(kw.value, ast.Constant) and bool(kw.value.value):
+                                    return False, "Security Violation: subprocess execution with shell=True is prohibited."
+
+                elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+                    mod_root = alias_map.get(func.value.id, func.value.id)
+                    attr = func.attr
+                    if (mod_root, attr) in BANNED_ATTR_CALLS:
+                        return False, f"Security Violation: Prohibited call '{mod_root}.{attr}()'."
+                    if mod_root == "subprocess" and attr in SUBPROCESS_SHELL_CALLS:
+                        for kw in node.keywords:
+                            if kw.arg == "shell" and isinstance(kw.value, ast.Constant) and bool(kw.value.value):
+                                return False, "Security Violation: subprocess execution with shell=True is prohibited."
+
+        return True, None
+
+    @staticmethod
     def validate_ast(code_str: str) -> Tuple[bool, Optional[str]]:
-        """Parses syntax and blocks destructive patterns."""
+        """Parses syntax, requires execute(), and enforces AST security guardrails."""
         if not code_str or not code_str.strip():
             return False, "Code cannot be empty."
 
@@ -110,25 +217,14 @@ class SkillCrucible:
             return False, f"Validation Error: {e}"
 
         # Ensure it defines the mandatory execute function
-        has_execute = False
-        for node in tree.body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if node.name == "execute":
-                    has_execute = True
-                    break
-
+        has_execute = any(
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "execute"
+            for node in tree.body
+        )
         if not has_execute:
             return False, "Skill code must define an 'execute(**kwargs)' or 'async def execute(**kwargs)' function."
 
-        # Safety scans for banned keywords in string literals or function calls
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Constant) and isinstance(node.value, str):
-                val_lower = node.value.lower()
-                for banned in BANNED_AST_PATTERNS:
-                    if banned in val_lower:
-                        return False, f"Security Violation: Prohibited term or system path '{banned}' detected."
-
-        return True, None
+        return SkillCrucible.scan_security_ast(tree)
 
     @staticmethod
     def extract_dependencies(code_str: str) -> List[str]:

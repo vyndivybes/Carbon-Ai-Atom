@@ -30,8 +30,8 @@ API_CONFIG_PATH = get_user_data_dir() / "config" / "api_keys.json"
 
 
 def _get_api_key() -> str:
-    with open(API_CONFIG_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)["gemini_api_key"]
+    from core.secrets_vault import get_gemini_api_key
+    return get_gemini_api_key(API_CONFIG_PATH)
 
 def _run_skill_forge(
     goal: str,

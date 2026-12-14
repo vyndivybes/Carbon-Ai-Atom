@@ -465,26 +465,24 @@ class MainWindow(QMainWindow):
         self._refresh_discord_card()
 
     def _load_api_defaults(self) -> dict:
-        if not API_FILE.exists():
-            return {
-                "gemini_api_key": "",
-                "openrouter_api_key": "",
-                "anthropic_api_key": "",
-                "os_system": platform.system(),
-            }
-        try:
-            data = json.loads(API_FILE.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                data.setdefault("anthropic_api_key", "")
-                return data
-        except Exception:
-            pass
-        return {
+        defaults = {
             "gemini_api_key": "",
             "openrouter_api_key": "",
             "anthropic_api_key": "",
             "os_system": platform.system(),
         }
+        try:
+            from core.secrets_vault import get_secret, get_vault
+            vault_data = get_vault().load_all()
+            if isinstance(vault_data, dict):
+                defaults.update(vault_data)
+            for k in ("gemini_api_key", "openrouter_api_key", "anthropic_api_key"):
+                resolved = get_secret(k)
+                if resolved:
+                    defaults[k] = resolved
+        except Exception:
+            pass
+        return defaults
 
     def _startup_enabled(self) -> bool:
         if platform.system() != "Windows":
@@ -1598,11 +1596,9 @@ class MainWindow(QMainWindow):
                 self._result_card.set_body("Action completed")
 
     def _check_config(self) -> bool:
-        if not API_FILE.exists(): return False
         try:
-            d = json.loads(API_FILE.read_text(encoding="utf-8"))
-            return (bool(d.get("gemini_api_key")) and
-                    bool(d.get("os_system")))
+            from core.secrets_vault import get_secret
+            return bool(get_secret("gemini_api_key"))
         except Exception:
             return False
 
@@ -1819,14 +1815,15 @@ class MainWindow(QMainWindow):
         try:
             os.makedirs(CONFIG_DIR, exist_ok=True)
             existing = self._load_api_defaults()
-            API_FILE.write_text(
-                json.dumps({
-                    "gemini_api_key":    key,
+            from core.secrets_vault import get_vault
+            get_vault().save_many(
+                {
+                    "gemini_api_key": key,
                     "openrouter_api_key": or_key,
                     "anthropic_api_key": existing.get("anthropic_api_key", ""),
-                    "os_system":         os_name,
-                }, indent=4),
-                encoding="utf-8",
+                    "os_system": os_name,
+                },
+                scrub_legacy_plaintext=True,
             )
             self._ready = True
             self._api_ready = True

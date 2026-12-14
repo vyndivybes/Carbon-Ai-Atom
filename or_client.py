@@ -25,9 +25,13 @@ USER_CONFIG  = get_user_data_dir() / "config" / "api_keys.json"
 LOCAL_CONFIG = BASE_DIR / "config" / "api_keys.json"
 
 def _load_api_key() -> str:
-    env_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-    if env_key:
-        return env_key
+    try:
+        from core.secrets_vault import get_secret
+        vault_key = get_secret("openrouter_api_key")
+        if vault_key:
+            return vault_key
+    except Exception:
+        pass
 
     for p in (USER_CONFIG, LOCAL_CONFIG):
         try:
