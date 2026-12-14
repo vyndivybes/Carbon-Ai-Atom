@@ -40,15 +40,20 @@ def test_flowstate_manager_lifecycle(tmp_path: Path):
     demo_ws = tmp_path / "demo_workspace"
     demo_ws.mkdir()
 
+    # Mock psutil.process_iter to prevent capturing host processes during snapshot
+    mock_proc_iter = MagicMock()
+    mock_proc_iter.return_value = []  # No running processes captured
+
     # 1. Snapshot creation
     with patch.object(manager, "extract_chrome_tabs", return_value=["https://github.com/project"]):
         with patch.object(manager, "extract_edge_tabs", return_value=[]):
             with patch.object(manager, "extract_vscode_workspaces", return_value=[str(demo_ws)]):
-                res = manager.snapshot_workspace("Alpha Workspace")
-                assert res["success"] is True
-                assert res["name"] == "Alpha Workspace"
-                assert res["chrome_tabs_count"] == 1
-                assert str(demo_ws) in res["vscode_workspaces"]
+                with patch("psutil.process_iter", mock_proc_iter):
+                    res = manager.snapshot_workspace("Alpha Workspace")
+                    assert res["success"] is True
+                    assert res["name"] == "Alpha Workspace"
+                    assert res["chrome_tabs_count"] == 1
+                    assert str(demo_ws) in res["vscode_workspaces"]
 
     # 2. List workspaces
     ws_list = manager.list_workspaces()

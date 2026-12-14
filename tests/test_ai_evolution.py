@@ -145,24 +145,38 @@ def test_anticipatory_watcher_cycle():
     """Verifies background inspection cycle triggers memory purge on high RAM."""
     watcher = AnticipatoryWatcher(check_interval_sec=0.1, cooldown_sec=1.0)
     watcher.ram_threshold_percent = 80.0
+    # Disable circadian and storage checks by mocking time and disk
+    watcher.disk_free_threshold_percent = 1.0  # effectively disable low-disk nudge
 
     mock_mem = MagicMock()
     mock_mem.percent = 85.0
+
+    # Mock disk usage: 50% used, 100 GB free (well above 15% threshold)
+    mock_disk = MagicMock()
+    mock_disk.percent = 50.0
+    mock_disk.free = 100 * 1024**3  # 100 GB in bytes
 
     delivered_nudges = []
     watcher.set_nudge_callback(lambda msg, cat: delivered_nudges.append((msg, cat)))
 
     with patch("psutil.virtual_memory", return_value=mock_mem):
-        with patch("core.mem_reduct.MemReductEngine.clean_ram", return_value={"freed_mb": 1200.0}):
-            res = watcher.run_inspection_cycle()
-            assert len(delivered_nudges) == 1
-            assert delivered_nudges[0][1] == "memory"
-            assert "1200.0 MB" in delivered_nudges[0][0]
+        with patch("psutil.disk_usage", return_value=mock_disk):
+            with patch("core.mem_reduct.MemReductEngine.clean_ram", return_value={"freed_mb": 1200.0}):
+                # Also mock time to prevent circadian nudge (make it daytime)
+                with patch("core.anticipatory_watcher.datetime") as mock_dt:
+                    mock_dt.now.return_value = MagicMock(hour=12, minute=0)  # Noon
+                    res = watcher.run_inspection_cycle()
+                assert len(delivered_nudges) == 1
+                assert delivered_nudges[0][1] == "memory"
+                assert "1200.0 MB" in delivered_nudges[0][0]
 
     # Cooldown suppresses immediate duplicate nudge
     with patch("psutil.virtual_memory", return_value=mock_mem):
-        watcher.run_inspection_cycle()
-        assert len(delivered_nudges) == 1
+        with patch("psutil.disk_usage", return_value=mock_disk):
+            with patch("core.anticipatory_watcher.datetime") as mock_dt:
+                mock_dt.now.return_value = MagicMock(hour=12, minute=0)
+                watcher.run_inspection_cycle()
+            assert len(delivered_nudges) == 1
 
 
 # =========================================================================

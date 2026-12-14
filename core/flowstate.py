@@ -390,7 +390,11 @@ class FlowStateManager:
         for app in apps:
             exe_path = app.get("exe_path", "")
             app_name = app.get("name", "").lower()
-            if not exe_path or not Path(exe_path).exists():
+            # Wrap Path.exists() in try/except to skip inaccessible Windows MSIX/other-user executables cleanly
+            try:
+                if not exe_path or not Path(exe_path).exists():
+                    continue
+            except OSError:
                 continue
 
             # Don't duplicate browsers or code since handled above

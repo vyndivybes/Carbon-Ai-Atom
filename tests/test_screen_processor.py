@@ -49,7 +49,11 @@ def test_screen_process_uses_provided_image_bytes(monkeypatch):
     def fake_analyze(image_bytes, mime_type, user_text):
         assert image_bytes == b"provided"
         assert mime_type == "image/jpeg"
-        assert user_text == "look at my screen"
+        # Window context injection may add app info; assert the original text is present
+        assert user_text.startswith("look at my screen")
+
+    # Mock get_foreground_window_info to return None (no window context injection)
+    monkeypatch.setattr("core.window_context.get_foreground_window_info", lambda: None)
 
     monkeypatch.setattr(screen_processor, "_capture_screenshot", fake_capture_screenshot)
     monkeypatch.setattr(screen_processor._live, "analyze", fake_analyze)
