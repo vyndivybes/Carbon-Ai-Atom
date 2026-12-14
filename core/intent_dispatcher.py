@@ -761,6 +761,88 @@ class IntentDispatcher:
                 latency_ms=(time.perf_counter() - t0) * 1000,
             )
 
+        # --- 17. SPARK Governance, VAYU/VAOS Snapshots & ARKUS FTS5 ---
+        if any(p in low for p in ("publish vayu snapshot", "vayu snapshot", "vaos snapshot", "refresh vayu")):
+            return IntentResult(
+                tier=1,
+                intent="arkus_knowledge",
+                action="publish_vayu",
+                target="pc",
+                parameters={"action": "publish_vayu"},
+                voice_ack="Publishing governed VAYU business snapshot, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+        if any(p in low for p in ("pending approvals", "governance proposals", "reviewed plans", "pending governance")):
+            return IntentResult(
+                tier=1,
+                intent="governance",
+                action="pending",
+                target="pc",
+                parameters={"action": "pending"},
+                voice_ack="Listing pending owner-gated approval plans, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+
+        # --- 18. Evidence-Gated Multi-Hop Deep Research ---
+        if low.startswith(("deep research ", "deep research on ", "evidence research ")):
+            topic = re.sub(r"^(?:deep|evidence)\s+research(?:\s+on)?\s+", "", text, flags=re.IGNORECASE).strip()
+            if topic:
+                return IntentResult(
+                    tier=1,
+                    intent="deep_research",
+                    action="research",
+                    target="pc",
+                    parameters={"query": topic, "max_hops": 3},
+                    voice_ack=f"Initiating multi-hop evidence-gated research on {topic}, sir.",
+                    latency_ms=(time.perf_counter() - t0) * 1000,
+                )
+
+        # --- 19. Factory Digital Twin, CAD STL & 3D Printer ---
+        if any(p in low for p in ("factory digital twin", "factory twin kpi", "bicycle factory kpi", "trim-01", "vyndi factory")):
+            return IntentResult(
+                tier=1,
+                intent="cad_printer_agent",
+                action="twin_kpis",
+                target="pc",
+                parameters={"action": "twin_kpis"},
+                voice_ack="Computing VYNDI 44 by 28 meter Factory Digital Twin MES metrics, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+        if any(p in low for p in ("generate stl", "cad lug", "generate cad", "carbon tube lug", "3d printer status")):
+            if "printer" in low:
+                return IntentResult(
+                    tier=1,
+                    intent="cad_printer_agent",
+                    action="printer_status",
+                    target="pc",
+                    parameters={"action": "printer_status"},
+                    voice_ack="Checking 3D printer telemetry, sir.",
+                    latency_ms=(time.perf_counter() - t0) * 1000,
+                )
+            shape = "mounting_bracket" if "bracket" in low else ("cylinder" if "cylinder" in low else ("box" if "box" in low else "carbon_tube_lug"))
+            return IntentResult(
+                tier=1,
+                intent="cad_printer_agent",
+                action="generate_stl",
+                target="pc",
+                parameters={"action": "generate_stl", "shape": shape},
+                voice_ack=f"Synthesizing parametric {shape.replace('_', ' ')} STL mesh, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+
+        # --- 20. Hands-Free Presenter Auto-Scroll & Cinematic Voice ---
+        if any(p in low for p in ("presenter mode", "presenter auto scroll", "start teleprompter", "pause teleprompter", "cinematic voice status")):
+            act = "voice_status" if "voice" in low else ("pause" if "pause" in low else "start")
+            return IntentResult(
+                tier=1,
+                intent="presenter_voice",
+                action=act,
+                target="pc",
+                parameters={"action": act},
+                voice_ack="Updating hands-free presenter controller, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+
         return None
 
     # =========================================================================

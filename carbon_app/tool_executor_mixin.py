@@ -1261,6 +1261,21 @@ class CarbonToolExecutorMixin:
             elif name in ("skill_catalog", "agentskills", "install_skill"):
                 from actions.jarvis_intelligence import skill_catalog_action
                 result = await loop.run_in_executor(None, lambda: skill_catalog_action(parameters=args, player=self.ui, speak=self.speak))
+            elif name == "governance":
+                from actions.engineering_workbench import governance_action
+                result = await loop.run_in_executor(None, lambda: governance_action(parameters=args, player=self.ui, speak=self.speak))
+            elif name in ("arkus_knowledge", "vayu_snapshot"):
+                from actions.engineering_workbench import arkus_knowledge_action
+                result = await loop.run_in_executor(None, lambda: arkus_knowledge_action(parameters=args, player=self.ui, speak=self.speak))
+            elif name == "deep_research":
+                from actions.deep_research import deep_research_action
+                result = await loop.run_in_executor(None, lambda: deep_research_action(parameters=args, player=self.ui, speak=self.speak))
+            elif name in ("presenter_voice", "presenter_mode"):
+                from actions.engineering_workbench import presenter_voice_action
+                result = await loop.run_in_executor(None, lambda: presenter_voice_action(parameters=args, player=self.ui, speak=self.speak))
+            elif name in ("cad_printer_agent", "factory_twin_kpis", "hermes_opencode_handoff"):
+                from actions.engineering_workbench import cad_printer_action
+                result = await loop.run_in_executor(None, lambda: cad_printer_action(parameters=args, player=self.ui, speak=self.speak))
             elif name == "shutdown_carbon":
                 self.ui.write_log("SYS: Shutdown requested.")
                 self.speak("Goodbye, sir.")

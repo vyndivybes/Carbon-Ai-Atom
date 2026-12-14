@@ -79,6 +79,10 @@ config/carbon_connect.json
 traces/
 telemetry/
 knowledge_vault/
+vayu_snapshots/
+cad_exports/
+voice_cache/
+config/governance_audit.jsonl
 config/carbon_connect/devices.json
 memory/calendar_events.json
 memory/long_term.json

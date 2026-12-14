@@ -28,6 +28,7 @@ SERVICE_NAME = "CarbonAIAtom"
 
 ENV_VAR_ALIASES: Dict[str, tuple[str, ...]] = {
     "gemini_api_key": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
+    "groq_api_key": ("GROQ_API_KEY",),
     "openrouter_api_key": ("OPENROUTER_API_KEY",),
     "anthropic_api_key": ("ANTHROPIC_API_KEY",),
     "openai_api_key": ("OPENAI_API_KEY",),

@@ -391,6 +391,26 @@ def _call_tool(tool: str, parameters: dict, speak: Callable | None, player: Any 
         from actions.jarvis_intelligence import skill_catalog_action
         return skill_catalog_action(parameters=parameters or {}, player=player, speak=speak)
 
+    elif tool == "governance":
+        from actions.engineering_workbench import governance_action
+        return governance_action(parameters=parameters or {}, player=player, speak=speak)
+
+    elif tool in ("arkus_knowledge", "vayu_snapshot"):
+        from actions.engineering_workbench import arkus_knowledge_action
+        return arkus_knowledge_action(parameters=parameters or {}, player=player, speak=speak)
+
+    elif tool == "deep_research":
+        from actions.deep_research import deep_research_action
+        return deep_research_action(parameters=parameters or {}, player=player, speak=speak)
+
+    elif tool in ("presenter_voice", "presenter_mode"):
+        from actions.engineering_workbench import presenter_voice_action
+        return presenter_voice_action(parameters=parameters or {}, player=player, speak=speak)
+
+    elif tool in ("cad_printer_agent", "factory_twin_kpis", "hermes_opencode_handoff"):
+        from actions.engineering_workbench import cad_printer_action
+        return cad_printer_action(parameters=parameters or {}, player=player, speak=speak)
+
     elif tool == "geospatial_globe":
         from core.globe_window import GlobeWindow
         parent = getattr(player, "_win", None) if player else None

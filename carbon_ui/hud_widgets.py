@@ -1653,6 +1653,30 @@ DEFAULT_PALETTE_COMMANDS = [
         "badge": "Learning",
         "cmd": "optimize skills",
     },
+    {
+        "id": "factory_digital_twin",
+        "title": "VYNDI Factory Digital Twin KPIs",
+        "desc": "44×28m carbon-bicycle MES model: 4 stations, 90-min cycle, TRIM-01 CNC & 36-month schedule",
+        "icon": "🏭",
+        "badge": "Digital Twin",
+        "cmd": "factory digital twin",
+    },
+    {
+        "id": "vayu_snapshot",
+        "title": "Publish Governed VAYU / VAOS Snapshot",
+        "desc": "Export SHA-256 stamped business register & temporal knowledge graph (personal excluded)",
+        "icon": "🛡️",
+        "badge": "VAOS",
+        "cmd": "publish vayu snapshot",
+    },
+    {
+        "id": "cad_stl_lug",
+        "title": "Generate Parametric Carbon Tube Lug (STL)",
+        "desc": "Synthesize watertight ASCII STL & OpenSCAD engineering CAD mesh locally",
+        "icon": "📐",
+        "badge": "CAD",
+        "cmd": "generate stl carbon tube lug",
+    },
 ]
 
 

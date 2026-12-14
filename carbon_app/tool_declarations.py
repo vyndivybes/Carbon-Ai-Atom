@@ -1747,4 +1747,92 @@ TOOL_DECLARATIONS = [
             },
         },
     },
+    {
+        "name": "governance",
+        "description": (
+            "Manage Personal vs. Business (VAOS / VYNDI) isolated registers and review/approve pending "
+            "cryptographic-nonce plan proposals."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {"type": "STRING", "description": "pending | approve | list_register | upsert_register"},
+                "register": {"type": "STRING", "description": "personal | business | vaos | vyndi"},
+                "kind": {"type": "STRING", "description": "note | task | decision"},
+                "title": {"type": "STRING", "description": "Entry title (<=240 chars)"},
+                "content": {"type": "STRING", "description": "Entry body"},
+                "proposal_id": {"type": "STRING", "description": "Pending plan proposal ID to approve"},
+                "approval_nonce": {"type": "STRING", "description": "Single-use cryptographic nonce"},
+            },
+        },
+    },
+    {
+        "name": "arkus_knowledge",
+        "description": (
+            "Ingest documents into ARKUS SQLite FTS5 full-text index, query Graphiti-style bi-temporal "
+            "entity-relation triples, or publish governed VAYU / VAOS business snapshots."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {"type": "STRING", "description": "search | ingest_file | ingest_text | triples | publish_vayu"},
+                "query": {"type": "STRING", "description": "Search or entity query"},
+                "file_path": {"type": "STRING", "description": "Path to .md, .txt, .pdf, .docx, .csv, or .json"},
+                "title": {"type": "STRING", "description": "Document title for ingest_text"},
+                "text": {"type": "STRING", "description": "Raw text for ingest_text"},
+                "register": {"type": "STRING", "description": "personal | business | vaos | vyndi"},
+            },
+        },
+    },
+    {
+        "name": "deep_research",
+        "description": (
+            "Run bounded 2–8 hop evidence-gated deep research across ARKUS FTS5, Knowledge Galaxy/Obsidian, "
+            "and optional free web search with inline citations, contradiction flags, and no-evidence holds."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "query": {"type": "STRING", "description": "Research question"},
+                "max_hops": {"type": "INTEGER", "description": "Hop budget between 2 and 8"},
+                "register": {"type": "STRING", "description": "Optional register filter (personal | business | vaos | vyndi)"},
+                "allow_web": {"type": "BOOLEAN", "description": "Allow public DuckDuckGo web hop"},
+            },
+            "required": ["query"],
+        },
+    },
+    {
+        "name": "presenter_voice",
+        "description": (
+            "Control local VoiceStudio/Piper/edge-tts cinematic male voice synthesis and hands-free "
+            "WPM-synced presenter / teleprompter auto-scrolling."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {"type": "STRING", "description": "status | voice_status | load | start | pause | resume | set_wpm | jump"},
+                "script": {"type": "STRING", "description": "Markdown presentation script to load"},
+                "wpm": {"type": "INTEGER", "description": "Speaking pace in words per minute (60..320)"},
+                "section": {"type": "STRING", "description": "Heading title or section index to jump to"},
+            },
+        },
+    },
+    {
+        "name": "cad_printer_agent",
+        "description": (
+            "Generate parametric watertight STL/OpenSCAD 3D CAD parts (carbon_tube_lug, mounting_bracket, box, cylinder), "
+            "query Moonraker/OctoPrint 3D printer telemetry, compute VYNDI 44x28m Carbon-Bicycle Factory Digital Twin KPIs, "
+            "or hand off bounded coding tasks to Hermes / OpenCode subagents."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {"type": "STRING", "description": "twin_kpis | generate_stl | printer_status | handoff"},
+                "shape": {"type": "STRING", "description": "carbon_tube_lug | mounting_bracket | cylinder | box"},
+                "endpoint": {"type": "STRING", "description": "Moonraker/OctoPrint URL"},
+                "task": {"type": "STRING", "description": "Coding task description for Hermes/OpenCode handoff"},
+                "agent": {"type": "STRING", "description": "opencode | hermes | claude"},
+            },
+        },
+    },
 ]

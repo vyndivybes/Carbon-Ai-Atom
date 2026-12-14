@@ -81,6 +81,7 @@ LOCAL_BACKEND_SPECS: Dict[str, Dict[str, Any]] = {
 
 # Approximate USD per 1M tokens (blended input+output) for cloud cost accounting
 CLOUD_COST_PER_1M_USD: Dict[str, float] = {
+    "groq": 0.0,  # Free-tier LPU allocation
     "gemini": 0.30,
     "openrouter": 0.25,
 }
@@ -451,9 +452,17 @@ class EngineRouter:
                 endpoint=LOCAL_BACKEND_SPECS[backend]["chat_url"],
             )
 
-        # Cloud fallback (Gemini if configured, else OpenRouter)
+        # Cloud fallback (Groq free-tier first if configured, then Gemini, then OpenRouter)
         from core.secrets_vault import get_secret
 
+        if get_secret("groq_api_key") and est_tokens <= 8000:
+            return RouteDecision(
+                backend="groq",
+                model="llama-3.3-70b-versatile",
+                locality="cloud",
+                reason="Free-tier Groq LPU fallback ($0.00 cost).",
+                endpoint="https://api.groq.com/openai/v1/chat/completions",
+            )
         if get_secret("gemini_api_key"):
             return RouteDecision(
                 backend="gemini",
@@ -515,6 +524,19 @@ class EngineRouter:
                         .get("content", "")
                         .strip()
                     )
+            elif decision.backend == "groq":
+                from core.groq_voice_presenter import GroqFreeClient
+
+                msgs = []
+                if system_prompt:
+                    msgs.append({"role": "system", "content": system_prompt})
+                msgs.append({"role": "user", "content": prompt})
+                groq_res = GroqFreeClient(default_model=decision.model).chat_completion(
+                    msgs, temperature=temperature
+                )
+                if not groq_res.get("success"):
+                    raise RuntimeError(groq_res.get("error", "Groq error"))
+                text = str(groq_res.get("text", "")).strip()
             elif decision.backend == "gemini":
                 from google import genai
                 from google.genai import types as genai_types
