@@ -65,6 +65,8 @@ jobs:
             --add-data "assets:assets" \
             --add-data "config:config" \
             --add-data "core:core" \
+            --add-data "carbon_ui:carbon_ui" \
+            --add-data "carbon_app:carbon_app" \
             --add-data "actions:actions" \
             --add-data "features:features" \
             --add-data "smart_home:smart_home" \
@@ -118,6 +120,8 @@ jobs:
             --add-data "assets:assets" \
             --add-data "config:config" \
             --add-data "core:core" \
+            --add-data "carbon_ui:carbon_ui" \
+            --add-data "carbon_app:carbon_app" \
             --add-data "actions:actions" \
             --add-data "features:features" \
             --add-data "smart_home:smart_home" \

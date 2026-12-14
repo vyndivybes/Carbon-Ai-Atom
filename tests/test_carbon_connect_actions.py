@@ -70,7 +70,9 @@ class FakeService:
 
 
 def test_connect_tools_are_registered_in_main():
-    main_text = Path("main.py").read_text(encoding="utf-8")
+    from main import TOOL_DECLARATIONS
+
+    registered_names = {tool.get("name") for tool in TOOL_DECLARATIONS if isinstance(tool, dict)}
     for tool_name in (
         "connect_list_devices",
         "connect_get_device",
@@ -79,7 +81,7 @@ def test_connect_tools_are_registered_in_main():
         "connect_pair_device",
         "connect_disconnect_device",
     ):
-        assert f'"name": "{tool_name}"' in main_text
+        assert tool_name in registered_names
 
 
 def test_connect_list_devices_and_capabilities(monkeypatch):

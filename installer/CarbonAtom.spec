@@ -12,6 +12,8 @@ a = Analysis(
         (os.path.join(cwd, 'assets'), 'assets'),
         (os.path.join(cwd, 'config'), 'config'),
         (os.path.join(cwd, 'core'), 'core'),
+        (os.path.join(cwd, 'carbon_ui'), 'carbon_ui'),
+        (os.path.join(cwd, 'carbon_app'), 'carbon_app'),
         (os.path.join(cwd, 'carbon_connect'), 'carbon_connect'),
         (os.path.join(cwd, 'actions'), 'actions'),
         (os.path.join(cwd, 'dashboard/static'), 'dashboard/static'),
