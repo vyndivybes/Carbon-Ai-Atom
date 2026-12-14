@@ -82,7 +82,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=os.path.join(cwd, 'assets/Carbon_Lite_Logo.ico') if os.path.exists(os.path.join(cwd, 'assets/Carbon_Lite_Logo.ico')) else None,
+    icon=os.path.join(cwd, 'assets/carbon_atom_logo.ico') if os.path.exists(os.path.join(cwd, 'assets/carbon_atom_logo.ico')) else None,
     version=os.path.join(cwd, 'version.txt') if os.path.exists(os.path.join(cwd, 'version.txt')) else None
 )
 
