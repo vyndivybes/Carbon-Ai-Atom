@@ -1666,5 +1666,85 @@ TOOL_DECLARATIONS = [
             "properties": {}
         }
     },
-
+    {
+        "name": "knowledge_galaxy",
+        "description": (
+            "Open, query, capture notes into, or dissect 3D models in Carbon's 3D Knowledge Galaxy & H.O.L.O. Spatial Deck. "
+            "Supports indexing Markdown/Obsidian vaults, flying the 3D camera to cited stars, spawning new star notes "
+            "('remember that...'), and exploding 3D holographic assemblies into shards."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {
+                    "type": "STRING",
+                    "description": "open | query | capture | set_vault | holo_explode | list_models",
+                },
+                "query": {"type": "STRING", "description": "Question or search phrase for query action"},
+                "content": {"type": "STRING", "description": "Markdown note text to capture as a new star"},
+                "title": {"type": "STRING", "description": "Optional note title for capture"},
+                "vault_path": {"type": "STRING", "description": "Path to Obsidian/Markdown vault folder"},
+                "model_id": {"type": "STRING", "description": "carbon_6_atom | command_capsule | quantum_turbine | glb:<name>"},
+                "explode_factor": {"type": "NUMBER", "description": "0.0 (fused) to 1.0 (fully exploded shards)"},
+            },
+        },
+    },
+    {
+        "name": "carbon_doctor",
+        "description": (
+            "Run Carbon Doctor end-to-end system diagnostics checking GPU/VRAM tier, local LLM engines "
+            "(Ollama/vLLM/llama.cpp/MLX), encrypted SecretsVault, PyQt6 WebGL, audio/vision, and energy telemetry."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "probe_network_engines": {"type": "BOOLEAN", "description": "Whether to probe local engine HTTP ports"},
+            },
+        },
+    },
+    {
+        "name": "engine_router",
+        "description": (
+            "Inspect hardware-aware local-first inference routing (Ollama, vLLM, SGLang, llama.cpp, MLX, Exo, Gemini, OpenRouter) "
+            "and Intelligence-Per-Watt energy (Watts/Joules), tokens/sec, FLOPs, and cost telemetry."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {"type": "STRING", "description": "status | telemetry | route | generate"},
+                "prompt": {"type": "STRING", "description": "Optional prompt for route/generate"},
+                "privacy_sensitive": {"type": "BOOLEAN", "description": "Force on-device execution when possible"},
+            },
+        },
+    },
+    {
+        "name": "trace_optimizer",
+        "description": (
+            "Run DSPy-style trace mining, few-shot skill prompt optimization, or fastpath routing benchmarks "
+            "over historical execution traces."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {"type": "STRING", "description": "optimize | bench | insights"},
+                "max_samples": {"type": "INTEGER", "description": "Max traces to benchmark"},
+            },
+        },
+    },
+    {
+        "name": "skill_catalog",
+        "description": (
+            "Install, search, list, or activate open agentskills.io SKILL.md packages from Hermes Agent "
+            "('hermes:<slug>'), OpenClaw ('openclaw:<slug>'), GitHub ('github:owner/repo'), URLs, or local folders."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {"type": "STRING", "description": "install | list | search | activate"},
+                "source": {"type": "STRING", "description": "Skill source e.g. hermes:arxiv, openclaw:git, or path"},
+                "name": {"type": "STRING", "description": "Installed skill name to activate"},
+                "query": {"type": "STRING", "description": "Search query or user task for activation"},
+            },
+        },
+    },
 ]

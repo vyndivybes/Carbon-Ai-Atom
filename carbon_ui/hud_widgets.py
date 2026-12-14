@@ -1613,6 +1613,46 @@ DEFAULT_PALETTE_COMMANDS = [
         "badge": "Workspace",
         "cmd": "__action_clear_workspace__",
     },
+    {
+        "id": "knowledge_galaxy",
+        "title": "3D Knowledge Galaxy (Second Brain)",
+        "desc": "Explore Markdown notes & episodic memories in 3D star space with fly-to-source camera dives",
+        "icon": "🌌",
+        "badge": "Galaxy",
+        "cmd": "__action_open_galaxy__",
+    },
+    {
+        "id": "holo_3d_deck",
+        "title": "H.O.L.O. 3D Exploded-View Deck",
+        "desc": "Dissect Carbon-6 atomic & aerospace 3D assemblies into shards with two-hand stretch gestures",
+        "icon": "⚛️",
+        "badge": "H.O.L.O.",
+        "cmd": "__action_open_holo__",
+    },
+    {
+        "id": "carbon_doctor",
+        "title": "Carbon Doctor System Diagnostics",
+        "desc": "Audit GPU/VRAM tier, local LLM engines, encrypted vault, WebGL, audio/vision, and skills",
+        "icon": "🩺",
+        "badge": "Doctor",
+        "cmd": "carbon doctor",
+    },
+    {
+        "id": "watt_telemetry",
+        "title": "Intelligence-Per-Watt & Engine Router",
+        "desc": "Inspect local-first inference routing, Joules/Watts energy draw, tokens/s, and USD cost",
+        "icon": "⚡",
+        "badge": "Telemetry",
+        "cmd": "energy telemetry",
+    },
+    {
+        "id": "trace_optimizer",
+        "title": "Optimize Skills from Traces (DSPy)",
+        "desc": "Bootstrap few-shot tool exemplars and self-healing directives from local execution traces",
+        "icon": "🧬",
+        "badge": "Learning",
+        "cmd": "optimize skills",
+    },
 ]
 
 

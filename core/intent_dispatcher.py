@@ -686,6 +686,81 @@ class IntentDispatcher:
                 latency_ms=(time.perf_counter() - t0) * 1000
             )
 
+        # --- 14. 3D Knowledge Galaxy & H.O.L.O. 3D Dissection Deck ---
+        if any(p in low for p in ("knowledge galaxy", "second brain galaxy", "3d galaxy", "star galaxy", "open galaxy")):
+            return IntentResult(
+                tier=1,
+                intent="knowledge_galaxy",
+                action="open",
+                target="pc",
+                parameters={"action": "open", "mode": "galaxy"},
+                voice_ack="Opening your 3D Knowledge Galaxy, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+        if any(p in low for p in ("holo deck", "holo 3d", "explode 3d", "dissect 3d", "exploded view")):
+            model_id = "carbon_6_atom"
+            if "capsule" in low or "command module" in low:
+                model_id = "command_capsule"
+            elif "turbine" in low or "reactor" in low:
+                model_id = "quantum_turbine"
+            return IntentResult(
+                tier=1,
+                intent="knowledge_galaxy",
+                action="holo_explode",
+                target="pc",
+                parameters={"action": "holo_explode", "model_id": model_id, "explode_factor": 0.72},
+                voice_ack="Engaging H.O.L.O. 3D exploded-view deck, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+
+        # --- 15. Carbon Doctor & Intelligence-Per-Watt Engine Telemetry ---
+        if any(p in low for p in ("carbon doctor", "system doctor", "run doctor", "jarvis doctor")):
+            return IntentResult(
+                tier=1,
+                intent="carbon_doctor",
+                action="diagnose",
+                target="pc",
+                parameters={"probe_network_engines": True},
+                voice_ack="Running Carbon Doctor diagnostics across all subsystems, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+        if any(p in low for p in ("intelligence per watt", "energy telemetry", "watt telemetry", "local engine status", "inference telemetry")):
+            act = "telemetry" if any(k in low for k in ("watt", "energy", "telemetry")) else "status"
+            return IntentResult(
+                tier=1,
+                intent="engine_router",
+                action=act,
+                target="pc",
+                parameters={"action": act},
+                voice_ack="Pulling hardware engine routing and energy telemetry, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+
+        # --- 16. Trace-Driven Skill Optimizer & AgentSkills Catalog ---
+        if any(p in low for p in ("optimize skills", "trace optimizer", "optimize prompts from traces", "benchmark skills", "bench skills")):
+            act = "bench" if "bench" in low else "optimize"
+            return IntentResult(
+                tier=1,
+                intent="trace_optimizer",
+                action=act,
+                target="pc",
+                parameters={"action": act},
+                voice_ack="Running trace-driven skill optimization, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+        m_skill = re.search(r"\b(?:install|import|sync)\s+skill\s+((?:hermes|openclaw|github):[^\s]+|\S+)", text, re.IGNORECASE)
+        if m_skill:
+            src = m_skill.group(1).strip()
+            return IntentResult(
+                tier=1,
+                intent="skill_catalog",
+                action="install",
+                target="pc",
+                parameters={"action": "install", "source": src},
+                voice_ack=f"Installing skill {src} into your catalog, sir.",
+                latency_ms=(time.perf_counter() - t0) * 1000,
+            )
+
         return None
 
     # =========================================================================

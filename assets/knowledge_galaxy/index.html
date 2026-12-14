@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Carbon AI Atom — 3D Knowledge Galaxy & H.O.L.O. Deck</title>
+<style>
+  :root {
+    --bg: #020305;
+    --panel: rgba(7, 10, 16, 0.86);
+    --border: rgba(0, 229, 255, 0.28);
+    --acc: #00e5ff;
+    --acc2: #80ffff;
+    --text: #f4f6f8;
+    --dim: #8e949d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Inter, system-ui, sans-serif;
+    user-select: none;
+  }
+  #canvas-wrap { position: fixed; inset: 0; }
+  .hud-top {
+    position: fixed; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: center; gap: 10px; z-index: 20;
+    pointer-events: none;
+  }
+  .hud-top > * { pointer-events: auto; }
+  .brand-pill {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 14px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1.2px;
+    color: var(--acc); text-transform: uppercase;
+    backdrop-filter: blur(12px);
+  }
+  .mode-tabs {
+    display: flex; gap: 6px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 10px; padding: 4px;
+  }
+  .tab-btn {
+    background: transparent; border: none; color: var(--dim);
+    padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: 0.18s;
+  }
+  .tab-btn.active {
+    background: rgba(0, 229, 255, 0.18); color: var(--acc2);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.22);
+  }
+  .search-box {
+    flex: 1; max-width: 340px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 12px; color: var(--text);
+    font-size: 12px; outline: none;
+  }
+  .search-box:focus { border-color: var(--acc); }
+  .hud-btn {
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text); padding: 7px 12px; border-radius: 9px;
+    font-size: 12px; cursor: pointer; transition: 0.15s;
+  }
+  .hud-btn:hover { border-color: var(--acc); color: var(--acc2); }
+  .inspector {
+    position: fixed; right: 16px; top: 68px; bottom: 68px; width: 310px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; z-index: 18;
+    display: flex; flex-direction: column; gap: 10px;
+    backdrop-filter: blur(14px);
+    transform: translateX(0); transition: transform 0.22s ease;
+  }
+  .inspector.hidden { transform: translateX(340px); }
+  .inspector h3 { font-size: 15px; color: var(--acc2); line-height: 1.3; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    font-size: 10px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(0, 229, 255, 0.14); border: 1px solid var(--border);
+    color: var(--acc);
+  }
+  .note-body {
+    flex: 1; overflow-y: auto; font-size: 12.5px; line-height: 1.55;
+    color: #d6dde6; white-space: pre-wrap; user-select: text;
+    border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px;
+  }
+  .holo-controls {
+    position: fixed; left: 16px; bottom: 16px; right: 342px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 16px; z-index: 18;
+    display: none; align-items: center; gap: 14px;
+    backdrop-filter: blur(12px);
+  }
+  .holo-controls.visible { display: flex; }
+  .holo-controls select {
+    background: #0a0f18; color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 10px; font-size: 12px;
+  }
+  .holo-controls input[type="range"] { flex: 1; accent-color: var(--acc); }
+  .status-bar {
+    position: fixed; left: 16px; bottom: 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 9px; padding: 6px 12px; font-size: 11px; color: var(--dim);
+    z-index: 15;
+  }
+</style>
+<script src="../web_background/three.min.js"></script>
+<script src="../web_background/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud-top">
+    <div class="brand-pill">⚛ Carbon Knowledge Galaxy</div>
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tab-galaxy" onclick="CarbonGalaxy.switchMode('galaxy')">3D Galaxy</button>
+      <button class="tab-btn" id="tab-holo" onclick="CarbonGalaxy.switchMode('holo')">H.O.L.O. 3D Deck</button>
+    </div>
+    <input id="search-input" class="search-box" placeholder="Search notes & memories (Enter to fly to star)..." />
+    <button class="hud-btn" onclick="CarbonGalaxy.replayGrowth()" title="Press R">⟲ Replay (R)</button>
+  </div>
+
+  <div class="inspector" id="inspector">
+    <h3 id="insp-title">Select a Star Node</h3>
+    <div class="badge-row" id="insp-badges"></div>
+    <div class="note-body" id="insp-body">Click any glowing star in the Knowledge Galaxy—or ask Carbon a question—to fly the camera directly to the cited note or memory.
+
+Press [R] to replay vault growth, or switch to H.O.L.O. 3D Deck to dissect 3D assemblies with two-hand stretch gestures.</div>
+  </div>
+
+  <div class="holo-controls" id="holo-bar">
+    <span style="font-size:12px;color:var(--acc);font-weight:600;">3D Prop:</span>
+    <select id="holo-select" onchange="CarbonGalaxy.selectHoloModel(this.value)"></select>
+    <span style="font-size:12px;color:var(--dim);">Explode Shards:</span>
+    <input id="explode-slider" type="range" min="0" max="100" value="0" oninput="CarbonGalaxy.setExplodeFactor(this.value/100)" />
+    <span id="explode-val" style="font-size:12px;color:var(--acc2);min-width:38px;">0%</span>
+  </div>
+
+  <div class="status-bar" id="status-bar">Initializing WebGL Galaxy...</div>
+
+<script>
+(function () {
+  const wrap = document.getElementById("canvas-wrap");
+  const w = Math.max(window.innerWidth, 320);
+  const h = Math.max(window.innerHeight, 240);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x020305, 0.0085);
+
+  const camera = new THREE.PerspectiveCamera(55, w / h, 0.1, 1000);
+  camera.position.set(0, 14, 48);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x020305, 1);
+  wrap.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.maxDistance = 220;
+  controls.minDistance = 4;
+
+  // Ambient + cyan key lights for H.O.L.O. 3D meshes
+  scene.add(new THREE.AmbientLight(0x90d8ff, 0.75));
+  const dirLight = new THREE.DirectionalLight(0x00e5ff, 1.35);
+  dirLight.position.set(25, 40, 30);
+  scene.add(dirLight);
+  const rimLight = new THREE.PointLight(0xffffff, 0.9, 150);
+  rimLight.position.set(-25, -15, 25);
+  scene.add(rimLight);
+
+  // Background ambient dust stars
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPts = new Float32Array(900 * 3);
+  for (let i = 0; i < 900 * 3; i++) dustPts[i] = (Math.random() - 0.5) * 320;
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPts, 3));
+  const dustMat = new THREE.PointsMaterial({ color: 0x3b6978, size: 0.45, transparent: true, opacity: 0.55 });
+  scene.add(new THREE.Points(dustGeo, dustMat));
+
+  const galaxyGroup = new THREE.Group();
+  const holoGroup = new THREE.Group();
+  holoGroup.visible = false;
+  scene.add(galaxyGroup);
+  scene.add(holoGroup);
+
+  let currentMode = "galaxy";
+  let graphData = { nodes: [], links: [], holo_models: [] };
+  const nodeMeshes = new Map();
+  let linkLines = null;
+  let growthProgress = 1.0;
+  let flyAnim = null;
+  let explodeFactor = 0.0;
+  let holoShards = [];
+  let activeModelId = "carbon_6_atom";
+
+  function setStatus(msg) {
+    const el = document.getElementById("status-bar");
+    if (el) el.textContent = msg;
+  }
+
+  function clearGroup(grp) {
+    while (grp.children.length > 0) {
+      const ch = grp.children.pop();
+      if (ch.geometry) ch.geometry.dispose();
+      if (ch.material) {
+        if (Array.isArray(ch.material)) ch.material.forEach(m => m.dispose());
+        else ch.material.dispose();
+      }
+    }
+  }
+
+  function buildGalaxyScene(data) {
+    clearGroup(galaxyGroup);
+    nodeMeshes.clear();
+    graphData = data || { nodes: [], links: [], holo_models: [] };
+
+    const nodes = graphData.nodes || [];
+    const links = graphData.links || [];
+    const byId = new Map();
+
+    nodes.forEach((n, idx) => {
+      byId.set(n.id, n);
+      const radius = Math.min(1.65, 0.48 + (n.degree || 0) * 0.14);
+      const geo = new THREE.SphereGeometry(radius, 20, 20);
+      const col = new THREE.Color(n.color || "#00e5ff");
+      const mat = new THREE.MeshStandardMaterial({
+        color: col,
+        emissive: col,
+        emissiveIntensity: 0.72,
+        roughness: 0.25,
+        metalness: 0.3,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(n.x || 0, n.y || 0, n.z || 0);
+      mesh.userData = { node: n, order: idx / Math.max(1, nodes.length), baseScale: 1.0 };
+      galaxyGroup.add(mesh);
+      nodeMeshes.set(n.id, mesh);
+    });
+
+    const linePositions = [];
+    links.forEach(l => {
+      const a = byId.get(l.source);
+      const b = byId.get(l.target);
+      if (a && b) {
+        linePositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+    });
+    if (linePositions.length > 0) {
+      const lGeo = new THREE.BufferGeometry();
+      lGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePositions, 3));
+      const lMat = new THREE.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.24 });
+      linkLines = new THREE.LineSegments(lGeo, lMat);
+      galaxyGroup.add(linkLines);
+    }
+
+    populateHoloDropdown(graphData.holo_models || []);
+    setStatus(`Galaxy online: ${nodes.length} stars · ${links.length} constellation links`);
+  }
+
+  function populateHoloDropdown(models) {
+    const sel = document.getElementById("holo-select");
+    if (!sel) return;
+    const list = models.length ? models : [
+      { id: "carbon_6_atom", name: "Carbon-6 Atomic Lattice Core" },
+      { id: "command_capsule", name: "Orbital Command Module" },
+      { id: "quantum_turbine", name: "Arc Reactor & Cryo Turbine" },
+    ];
+    sel.innerHTML = "";
+    list.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  function buildProceduralHoloModel(modelId) {
+    clearGroup(holoGroup);
+    holoShards = [];
+    activeModelId = modelId || "carbon_6_atom";
+
+    const cyanWire = new THREE.MeshStandardMaterial({
+      color: 0x00e5ff, emissive: 0x004d66, emissiveIntensity: 0.65,
+      metalness: 0.55, roughness: 0.25, transparent: true, opacity: 0.9,
+    });
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff, emissive: 0x00e5ff, emissiveIntensity: 0.9,
+      metalness: 0.7, roughness: 0.15,
+    });
+
+    function addShard(mesh, basePos, explodeDir, label) {
+      mesh.position.copy(basePos);
+      mesh.userData = { basePos: basePos.clone(), explodeDir: explodeDir.clone(), label };
+      holoGroup.add(mesh);
+      holoShards.push(mesh);
+
+      // Glowing tether line back to origin
+      const tGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), basePos.clone()]);
+      const tMat = new THREE.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.35 });
+      const tether = new THREE.Line(tGeo, tMat);
+      mesh.userData.tether = tether;
+      holoGroup.add(tether);
+    }
+
+    if (activeModelId === "command_capsule") {
+      // Heat shield, crew cone, docking collar, 8 radial avionics/thruster pods
+      addShard(new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.6, 1.1, 28), cyanWire.clone()),
+        new THREE.Vector3(0, -3.5, 0), new THREE.Vector3(0, -14, 0), "Ablative Heat Shield");
+      addShard(new THREE.Mesh(new THREE.ConeGeometry(5.0, 6.2, 28, 1, true), cyanWire.clone()),
+        new THREE.Vector3(0, 0.2, 0), new THREE.Vector3(0, 2, 0), "Crew Pressure Shell");
+      addShard(new THREE.Mesh(new THREE.OctahedronGeometry(2.1, 0), coreMat.clone()),
+        new THREE.Vector3(0, -0.5, 0), new THREE.Vector3(0, 0, 10), "Flight Guidance Computer");
+      addShard(new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.35, 16, 32), coreMat.clone()),
+        new THREE.Vector3(0, 3.8, 0), new THREE.Vector3(0, 14, 0), "Forward Docking Ring");
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2;
+        const bx = Math.cos(ang) * 3.8;
+        const bz = Math.sin(ang) * 3.8;
+        addShard(new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 1.1), cyanWire.clone()),
+          new THREE.Vector3(bx, -1.2, bz), new THREE.Vector3(Math.cos(ang) * 14, (i % 2 ? 3 : -3), Math.sin(ang) * 14),
+          `RCS Thruster Quad ${i + 1}`);
+      }
+    } else if (activeModelId === "quantum_turbine") {
+      addShard(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 10, 20), coreMat.clone()),
+        new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 12, 0), "Superconducting Rotor Shaft");
+      addShard(new THREE.Mesh(new THREE.TorusGeometry(5.5, 0.55, 18, 42), cyanWire.clone()),
+        new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 13), "Magnetic Containment Torus");
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.2, 1.8), cyanWire.clone());
+        blade.rotation.y = -ang;
+        addShard(blade,
+          new THREE.Vector3(Math.cos(ang) * 3.4, 0, Math.sin(ang) * 3.4),
+          new THREE.Vector3(Math.cos(ang) * 15, (i % 2 - 0.5) * 6, Math.sin(ang) * 15),
+          `Cryo Stator Blade ${i + 1}`);
+      }
+    } else {
+      // Default: Carbon-6 Atomic Lattice Core (12 nucleons + hexagonal cage + 3 orbital rings + 6 electrons)
+      addShard(new THREE.Mesh(new THREE.IcosahedronGeometry(2.4, 1), new THREE.MeshStandardMaterial({
+        color: 0x00e5ff, wireframe: true, emissive: 0x00e5ff, emissiveIntensity: 0.7
+      })), new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 11, 0), "Hexagonal Carbon Lattice Cage");
+
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2;
+        addShard(new THREE.Mesh(new THREE.SphereGeometry(0.68, 16, 16), coreMat.clone()),
+          new THREE.Vector3(Math.cos(ang) * 1.1, Math.sin(ang) * 1.1, 0.45),
+          new THREE.Vector3(Math.cos(ang) * 7, Math.sin(ang) * 7, 5), `Proton p${i + 1}`);
+        addShard(new THREE.Mesh(new THREE.SphereGeometry(0.64, 16, 16), cyanWire.clone()),
+          new THREE.Vector3(Math.cos(ang + 0.5) * 1.1, Math.sin(ang + 0.5) * 1.1, -0.45),
+          new THREE.Vector3(Math.cos(ang + 0.5) * 7, Math.sin(ang + 0.5) * 7, -5), `Neutron n${i + 1}`);
+      }
+      for (let r = 0; r < 3; r++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(6.5, 0.12, 14, 64), coreMat.clone());
+        ring.rotation.x = (r * Math.PI) / 3;
+        ring.rotation.y = (r * Math.PI) / 4;
+        addShard(ring, new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3((r - 1) * 11, (r === 1 ? 10 : -6), (1 - r) * 9), `Orbital Shell ${r + 1}`);
+      }
+      for (let e = 0; e < 6; e++) {
+        const ang = (e / 6) * Math.PI * 2;
+        addShard(new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), coreMat.clone()),
+          new THREE.Vector3(Math.cos(ang) * 6.5, Math.sin(ang * 2) * 3.2, Math.sin(ang) * 6.5),
+          new THREE.Vector3(Math.cos(ang) * 16, Math.sin(ang * 2) * 9, Math.sin(ang) * 16),
+          `Valence Electron e${e + 1}`);
+      }
+    }
+    applyExplodePositions();
+  }
+
+  function applyExplodePositions() {
+    holoShards.forEach(mesh => {
+      const { basePos, explodeDir, tether } = mesh.userData;
+      mesh.position.set(
+        basePos.x + explodeDir.x * explodeFactor,
+        basePos.y + explodeDir.y * explodeFactor,
+        basePos.z + explodeDir.z * explodeFactor
+      );
+      if (tether) {
+        const pos = tether.geometry.attributes.position;
+        pos.setXYZ(1, mesh.position.x, mesh.position.y, mesh.position.z);
+        pos.needsUpdate = true;
+      }
+    });
+  }
+
+  function showNodeInspector(n, fullContent) {
+    document.getElementById("inspector").classList.remove("hidden");
+    document.getElementById("insp-title").textContent = n.title || n.id;
+    const badges = document.getElementById("insp-badges");
+    badges.innerHTML = "";
+    [n.cluster, n.kind, `${n.degree || 0} links`, ...(n.tags || []).map(t => `#${t}`)].forEach(b => {
+      if (!b) return;
+      const s = document.createElement("span");
+      s.className = "badge";
+      s.textContent = b;
+      badges.appendChild(s);
+    });
+    document.getElementById("insp-body").textContent = fullContent || n.excerpt || "(No content)";
+  }
+
+  function flyToNode(nodeId, fullContent) {
+    const mesh = nodeMeshes.get(nodeId);
+    if (!mesh) return false;
+    const n = mesh.userData.node;
+    showNodeInspector(n, fullContent);
+
+    nodeMeshes.forEach((m, id) => {
+      const selected = id === nodeId;
+      m.scale.setScalar(selected ? 1.85 : 0.9);
+      m.material.emissiveIntensity = selected ? 1.4 : 0.45;
+    });
+
+    const target = mesh.position.clone();
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    if (dir.lengthSq() < 0.001) dir.set(0, 0.3, 1);
+    const endCam = target.clone().add(dir.multiplyScalar(11.5));
+
+    flyAnim = {
+      t: 0,
+      startCam: camera.position.clone(),
+      endCam,
+      startTarget: controls.target.clone(),
+      endTarget: target,
+    };
+    setStatus(`Flying to source star: ${n.title}`);
+    return true;
+  }
+
+  function spawnStar(nodeObj) {
+    if (!nodeObj || !nodeObj.id) return false;
+    graphData.nodes = (graphData.nodes || []).filter(n => n.id !== nodeObj.id);
+    graphData.nodes.push(nodeObj);
+    buildGalaxyScene(graphData);
+    flyToNode(nodeObj.id, nodeObj.excerpt);
+    setStatus(`★ New star born: ${nodeObj.title}`);
+    return true;
+  }
+
+  // Click picking
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerdown", ev => {
+    if (currentMode !== "galaxy") return;
+    mouse.x = (ev.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(ev.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(Array.from(nodeMeshes.values()));
+    if (hits.length > 0) {
+      const picked = hits[0].object.userData.node;
+      flyToNode(picked.id);
+    }
+  });
+
+  // Search box fly-to
+  document.getElementById("search-input").addEventListener("keydown", ev => {
+    if (ev.key !== "Enter") return;
+    const q = ev.target.value.trim().toLowerCase();
+    if (!q) return;
+    const found = (graphData.nodes || []).find(n =>
+      (n.title || "").toLowerCase().includes(q) ||
+      (n.excerpt || "").toLowerCase().includes(q) ||
+      (n.tags || []).some(t => t.toLowerCase().includes(q))
+    );
+    if (found) {
+      CarbonGalaxy.switchMode("galaxy");
+      flyToNode(found.id);
+    } else {
+      setStatus(`No star matched '${q}'`);
+    }
+  });
+
+  window.addEventListener("keydown", ev => {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    if (ev.key === "r" || ev.key === "R") CarbonGalaxy.replayGrowth();
+    if (ev.key === "Escape") {
+      nodeMeshes.forEach(m => { m.scale.setScalar(1.0); m.material.emissiveIntensity = 0.72; });
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    const nw = Math.max(window.innerWidth, 320);
+    const nh = Math.max(window.innerHeight, 240);
+    camera.aspect = nw / nh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(nw, nh);
+  });
+
+  // Public API for PyQt6 bridge & hand-gesture stream
+  window.CarbonGalaxy = {
+    loadGraph(payload) {
+      buildGalaxyScene(payload);
+      return true;
+    },
+    flyToNode,
+    spawnStar,
+    replayGrowth() {
+      growthProgress = 0.0;
+      setStatus("Replaying Knowledge Galaxy genesis...");
+    },
+    switchMode(mode) {
+      currentMode = mode === "holo" ? "holo" : "galaxy";
+      galaxyGroup.visible = currentMode === "galaxy";
+      holoGroup.visible = currentMode === "holo";
+      document.getElementById("tab-galaxy").classList.toggle("active", currentMode === "galaxy");
+      document.getElementById("tab-holo").classList.toggle("active", currentMode === "holo");
+      document.getElementById("holo-bar").classList.toggle("visible", currentMode === "holo");
+      document.getElementById("inspector").classList.toggle("hidden", currentMode === "holo");
+      if (currentMode === "holo") {
+        if (holoShards.length === 0) buildProceduralHoloModel(activeModelId);
+        camera.position.set(0, 8, 28);
+        controls.target.set(0, 0, 0);
+        setStatus("H.O.L.O. 3D Deck active — pinch to rotate, stretch two hands to explode shards");
+      }
+      return currentMode;
+    },
+    selectHoloModel(modelId) {
+      buildProceduralHoloModel(modelId);
+      setStatus(`Loaded 3D assembly: ${modelId} (${holoShards.length} shards)`);
+      return holoShards.length;
+    },
+    setExplodeFactor(val) {
+      explodeFactor = Math.max(0, Math.min(1, Number(val) || 0));
+      const slider = document.getElementById("explode-slider");
+      const lbl = document.getElementById("explode-val");
+      if (slider) slider.value = Math.round(explodeFactor * 100);
+      if (lbl) lbl.textContent = `${Math.round(explodeFactor * 100)}%`;
+      applyExplodePositions();
+      return explodeFactor;
+    },
+    applyGesture(g) {
+      if (!g) return;
+      if (typeof g.explode === "number") {
+        if (currentMode !== "holo") this.switchMode("holo");
+        this.setExplodeFactor(g.explode);
+      }
+      if (g.pinch && typeof g.dx === "number" && typeof g.dy === "number") {
+        const targetGrp = currentMode === "holo" ? holoGroup : galaxyGroup;
+        targetGrp.rotation.y += g.dx * 2.8;
+        targetGrp.rotation.x += g.dy * 2.0;
+      }
+    },
+    getState() {
+      return {
+        mode: currentMode,
+        nodeCount: nodeMeshes.size,
+        shardCount: holoShards.length,
+        explodeFactor,
+      };
+    }
+  };
+
+  // Seed default demo stars until Python injects live vault graph
+  buildGalaxyScene({
+    nodes: [
+      { id: "note:core", title: "Carbon AI Atom Core", cluster: "root", kind: "note", x: 0, y: 0, z: 0, color: "#00e5ff", degree: 3, tags: ["core", "carbon"], excerpt: "Central operating intelligence." },
+      { id: "note:local", title: "Local-First Engine Router", cluster: "engines", kind: "note", x: 14, y: 5, z: -6, color: "#34d399", degree: 1, tags: ["ollama", "telemetry"], excerpt: "Hardware-aware local LLM routing." },
+      { id: "note:holo", title: "H.O.L.O. Gesture Deck", cluster: "spatial", kind: "note", x: -13, y: 6, z: 8, color: "#a855f7", degree: 1, tags: ["gestures", "webgl"], excerpt: "Two-hand exploded-view 3D models." },
+      { id: "note:vault", title: "Encrypted Secrets Vault", cluster: "security", kind: "note", x: 4, y: -12, z: 10, color: "#38bdf8", degree: 1, tags: ["security"], excerpt: "OS Keychain + Fernet vault." }
+    ],
+    links: [
+      { source: "note:core", target: "note:local" },
+      { source: "note:core", target: "note:holo" },
+      { source: "note:core", target: "note:vault" }
+    ],
+    holo_models: []
+  });
+  buildProceduralHoloModel("carbon_6_atom");
+
+  // Optional ?sim=1 synthetic hand demo & ?probe=1 deterministic self-test
+  const params = new URLSearchParams(window.location.search);
+  const simEnabled = params.get("sim") === "1";
+  if (params.get("probe") === "1") {
+    const s1 = CarbonGalaxy.getState().nodeCount >= 4;
+    const s2 = CarbonGalaxy.flyToNode("note:holo");
+    const s3 = CarbonGalaxy.spawnStar({ id: "note:probe", title: "Probe Star", cluster: "captures", kind: "capture", x: 8, y: 8, z: 8, color: "#f59e0b", degree: 0 });
+    CarbonGalaxy.switchMode("holo");
+    const s4 = CarbonGalaxy.setExplodeFactor(0.75) === 0.75;
+    window.__GALAXY_PROBE_RESULT__ = { passed: Boolean(s1 && s2 && s3 && s4), state: CarbonGalaxy.getState() };
+    setStatus(`PROBE: ${window.__GALAXY_PROBE_RESULT__.passed ? "PASSED (4/4)" : "FAILED"}`);
+  }
+
+  let clock = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    clock += 0.016;
+
+    if (growthProgress < 1.0) {
+      growthProgress = Math.min(1.0, growthProgress + 0.018);
+      nodeMeshes.forEach(m => {
+        const appear = growthProgress >= m.userData.order ? 1.0 : 0.001;
+        m.scale.setScalar(appear);
+      });
+      if (linkLines) linkLines.material.opacity = 0.24 * growthProgress;
+    }
+
+    if (flyAnim) {
+      flyAnim.t = Math.min(1.0, flyAnim.t + 0.045);
+      const ease = 1 - Math.pow(1 - flyAnim.t, 3);
+      camera.position.lerpVectors(flyAnim.startCam, flyAnim.endCam, ease);
+      controls.target.lerpVectors(flyAnim.startTarget, flyAnim.endTarget, ease);
+      if (flyAnim.t >= 1.0) flyAnim = null;
+    }
+
+    if (currentMode === "galaxy" && !flyAnim) {
+      galaxyGroup.rotation.y += 0.0009;
+    } else if (currentMode === "holo") {
+      holoGroup.rotation.y += 0.0035;
+      if (simEnabled) {
+        CarbonGalaxy.setExplodeFactor(0.5 + 0.5 * Math.sin(clock * 1.4));
+      }
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

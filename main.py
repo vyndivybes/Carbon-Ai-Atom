@@ -2496,6 +2496,25 @@ if __name__ == "__main__":
             except ImportError:
                 print("pip is not available in the compiled executable.")
                 sys.exit(1)
+        elif sys.argv[1] == "doctor":
+            from core.doctor import run_carbon_doctor
+            rep = run_carbon_doctor()
+            print(rep["formatted"] if "--json" not in sys.argv else json.dumps(rep, indent=2))
+            sys.exit(0 if rep["success"] else 1)
+        elif sys.argv[1] == "optimize":
+            from core.trace_optimizer import TraceOptimizer
+            print(json.dumps(TraceOptimizer.get_instance().optimize_skills(), indent=2))
+            sys.exit(0)
+        elif sys.argv[1] == "bench":
+            from core.trace_optimizer import TraceOptimizer
+            print(json.dumps(TraceOptimizer.get_instance().benchmark_skills(), indent=2))
+            sys.exit(0)
+        elif sys.argv[1] == "skill" and len(sys.argv) >= 3:
+            from actions.jarvis_intelligence import skill_catalog_action
+            sub = sys.argv[2].lower()
+            arg = sys.argv[3] if len(sys.argv) >= 4 else ""
+            print(skill_catalog_action({"action": sub, "source": arg, "name": arg, "query": arg}))
+            sys.exit(0)
 
     try:
         main()

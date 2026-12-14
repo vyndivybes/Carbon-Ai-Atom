@@ -1246,6 +1246,21 @@ class CarbonToolExecutorMixin:
                 from actions.image_generator import generate_image
                 r = await loop.run_in_executor(None, lambda: generate_image(parameters=args, player=self.ui, speak=self.speak))
                 result = r or "Image generation complete."
+            elif name in ("knowledge_galaxy", "holo_deck", "second_brain"):
+                from actions.knowledge_galaxy_action import knowledge_galaxy
+                result = await loop.run_in_executor(None, lambda: knowledge_galaxy(parameters=args, player=self.ui, speak=self.speak))
+            elif name in ("carbon_doctor", "doctor"):
+                from actions.jarvis_intelligence import carbon_doctor_action
+                result = await loop.run_in_executor(None, lambda: carbon_doctor_action(parameters=args, player=self.ui, speak=self.speak))
+            elif name in ("engine_router", "energy_telemetry", "local_engine"):
+                from actions.jarvis_intelligence import engine_router_action
+                result = await loop.run_in_executor(None, lambda: engine_router_action(parameters=args, player=self.ui, speak=self.speak))
+            elif name in ("trace_optimizer", "optimize_skills", "bench_skills"):
+                from actions.jarvis_intelligence import trace_optimizer_action
+                result = await loop.run_in_executor(None, lambda: trace_optimizer_action(parameters=args, player=self.ui, speak=self.speak))
+            elif name in ("skill_catalog", "agentskills", "install_skill"):
+                from actions.jarvis_intelligence import skill_catalog_action
+                result = await loop.run_in_executor(None, lambda: skill_catalog_action(parameters=args, player=self.ui, speak=self.speak))
             elif name == "shutdown_carbon":
                 self.ui.write_log("SYS: Shutdown requested.")
                 self.speak("Goodbye, sir.")
@@ -1259,10 +1274,37 @@ class CarbonToolExecutorMixin:
             else:
                 result = f"Unknown tool: {name}"
 
+            try:
+                from core.trace_optimizer import ExecutionTrace, TraceOptimizer
+                TraceOptimizer.get_instance().record_trace(
+                    ExecutionTrace(
+                        query=str(args.get("query") or args.get("prompt") or name),
+                        tool=name,
+                        parameters=dict(args) if isinstance(args, dict) else {},
+                        success=not str(result).startswith(("Unknown tool:", "Error:")),
+                        output_preview=str(result)[:180],
+                    )
+                )
+            except Exception:
+                pass
+
         except Exception as e:
             result = f"Tool '{name}' failed: {e}"
             tb_str = traceback.format_exc()
             traceback.print_exc()
+            try:
+                from core.trace_optimizer import ExecutionTrace, TraceOptimizer
+                TraceOptimizer.get_instance().record_trace(
+                    ExecutionTrace(
+                        query=str(args.get("query") or args.get("prompt") or name),
+                        tool=name,
+                        parameters=dict(args) if isinstance(args, dict) else {},
+                        success=False,
+                        error=str(e),
+                    )
+                )
+            except Exception:
+                pass
             try:
                 from actions.auto_heal_engine import AutoHealEngine
                 AutoHealEngine.record_last_error(tb_str)

@@ -371,6 +371,26 @@ def _call_tool(tool: str, parameters: dict, speak: Callable | None, player: Any 
         result = circuit_assembler(parameters=parameters or {}, player=player, speak=speak)
         return result.get("summary", "Circuit schematic ready.") if isinstance(result, dict) else str(result or "Circuit schematic ready.")
 
+    elif tool in ("knowledge_galaxy", "holo_deck", "second_brain"):
+        from actions.knowledge_galaxy_action import knowledge_galaxy
+        return knowledge_galaxy(parameters=parameters or {}, player=player, speak=speak)
+
+    elif tool in ("carbon_doctor", "doctor"):
+        from actions.jarvis_intelligence import carbon_doctor_action
+        return carbon_doctor_action(parameters=parameters or {}, player=player, speak=speak)
+
+    elif tool in ("engine_router", "energy_telemetry", "local_engine"):
+        from actions.jarvis_intelligence import engine_router_action
+        return engine_router_action(parameters=parameters or {}, player=player, speak=speak)
+
+    elif tool in ("trace_optimizer", "optimize_skills", "bench_skills"):
+        from actions.jarvis_intelligence import trace_optimizer_action
+        return trace_optimizer_action(parameters=parameters or {}, player=player, speak=speak)
+
+    elif tool in ("skill_catalog", "agentskills", "install_skill"):
+        from actions.jarvis_intelligence import skill_catalog_action
+        return skill_catalog_action(parameters=parameters or {}, player=player, speak=speak)
+
     elif tool == "geospatial_globe":
         from core.globe_window import GlobeWindow
         parent = getattr(player, "_win", None) if player else None

@@ -73,7 +73,12 @@ config/device_location_cache.json
 config/learned_rules.json
 config/organizer_history.json
 config/patch_history.json
+config/forge_history.json
+config/optimized_skill_demos.json
 config/carbon_connect.json
+traces/
+telemetry/
+knowledge_vault/
 config/carbon_connect/devices.json
 memory/calendar_events.json
 memory/long_term.json

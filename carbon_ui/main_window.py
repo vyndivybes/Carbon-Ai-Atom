@@ -1485,6 +1485,10 @@ class MainWindow(QMainWindow):
                 self._toggle_globe_window()
             else:
                 self._on_nav_dashboard()
+        elif cmd == "__action_open_galaxy__":
+            self.open_knowledge_galaxy({"action": "open", "mode": "galaxy"})
+        elif cmd == "__action_open_holo__":
+            self.open_knowledge_galaxy({"action": "holo_explode", "model_id": "carbon_6_atom", "factor": 0.65})
         elif cmd == "__action_toggle_mute__":
             self._toggle_mute()
         elif cmd == "__action_clear_workspace__":
@@ -1494,6 +1498,14 @@ class MainWindow(QMainWindow):
                 self.on_text_command(cmd)
             else:
                 self._log.append_log(f"User: {cmd}")
+
+    def open_knowledge_galaxy(self, payload: dict | None = None):
+        """Thread-safely opens or dispatches commands to the 3D Knowledge Galaxy & H.O.L.O. window."""
+        from core.galaxy_window import GalaxyWindow
+        QTimer.singleShot(
+            0,
+            lambda: GalaxyWindow.get_instance(parent=None).dispatch(payload or {"action": "open", "mode": "galaxy"}),
+        )
 
     def _apply_state(self, state: str):
         if getattr(self, "_state", None) == state:
@@ -3077,6 +3089,10 @@ class CarbonUI:
     def wait_for_api_key(self):
         while not self._win._ready:
             time.sleep(0.1)
+
+    def open_knowledge_galaxy(self, payload: dict | None = None):
+        if hasattr(self._win, "open_knowledge_galaxy"):
+            self._win.open_knowledge_galaxy(payload)
 
     def start_speaking(self):
         self.set_state("SPEAKING")

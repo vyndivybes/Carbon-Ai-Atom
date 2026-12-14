@@ -360,6 +360,15 @@ def _planner_system_prompt() -> str:
     except Exception as exc:
         print(f"[Planner] Dynamic feature listing unavailable: {exc}")
 
+    # 3. Inject trace-optimized few-shot exemplars (OpenJarvis DSPy bootstrap)
+    try:
+        from core.trace_optimizer import TraceOptimizer
+        fewshot = TraceOptimizer.get_instance().format_fewshot_context()
+        if fewshot:
+            prompt += f"\n\n{fewshot}"
+    except Exception:
+        pass
+
     return prompt
 
 
