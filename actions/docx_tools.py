@@ -64,11 +64,18 @@ def _get_api_key() -> str:
         return json.load(f)["gemini_api_key"]
 
 
-def _gemini_client():
-    import google.generativeai as genai
+class _GenAIModelAdapter:
+    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash"):
+        from google import genai
+        self._client = genai.Client(api_key=api_key)
+        self._model = model_name
 
-    genai.configure(api_key=_get_api_key())
-    return genai.GenerativeModel("gemini-2.5-flash")
+    def generate_content(self, contents):
+        return self._client.models.generate_content(model=self._model, contents=contents)
+
+
+def _gemini_client():
+    return _GenAIModelAdapter(_get_api_key(), "gemini-2.5-flash")
 
 
 def _import_docx():

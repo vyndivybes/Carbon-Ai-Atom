@@ -404,11 +404,16 @@ def _rewrite_generated_step(step: dict, goal: str) -> None:
 
 
 def create_plan(goal: str, context: str = "") -> dict:
-    import google.generativeai as genai
+    from google import genai
+    from google.genai import types as genai_types
 
-    genai.configure(api_key=_get_api_key())
+    try:
+        client = genai.Client(api_key=_get_api_key())
+    except Exception as e:
+        print(f"[Planner] ⚠️ API key unavailable ({e}) — using fallback plan")
+        return _fallback_plan(goal)
     system_prompt = _planner_system_prompt()
-    candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest"]
+    candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]
     
     user_input = f"Goal: {goal}"
     if context:
@@ -417,11 +422,11 @@ def create_plan(goal: str, context: str = "") -> dict:
     text = None
     for model_name in candidates:
         try:
-            model = genai.GenerativeModel(
-                model_name=model_name,
-                system_instruction=system_prompt
+            response = client.models.generate_content(
+                model=model_name,
+                contents=user_input,
+                config=genai_types.GenerateContentConfig(system_instruction=system_prompt),
             )
-            response = model.generate_content(user_input)
             if response.text:
                 text = response.text.strip()
                 break
@@ -486,11 +491,16 @@ def _fallback_plan(goal: str) -> dict:
 
 
 def replan(goal: str, completed_steps: list, failed_step: dict, error: str) -> dict:
-    import google.generativeai as genai
+    from google import genai
+    from google.genai import types as genai_types
 
-    genai.configure(api_key=_get_api_key())
+    try:
+        client = genai.Client(api_key=_get_api_key())
+    except Exception as e:
+        print(f"[Planner] ⚠️ API key unavailable during replan ({e}) — using fallback plan")
+        return _fallback_plan(goal)
     system_prompt = _planner_system_prompt()
-    candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest"]
+    candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]
 
     completed_summary = "\n".join(
         f"  - Step {s['step']} ({s['tool']}): DONE" for s in completed_steps
@@ -509,11 +519,11 @@ Create a REVISED plan for the remaining work only. Do not repeat completed steps
     text = None
     for model_name in candidates:
         try:
-            model = genai.GenerativeModel(
-                model_name=model_name,
-                system_instruction=system_prompt
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=genai_types.GenerateContentConfig(system_instruction=system_prompt),
             )
-            response = model.generate_content(prompt)
             if response.text:
                 text = response.text.strip()
                 break

@@ -419,6 +419,8 @@ class FlowStateManager:
         }
 
     def _find_browser_exe(self, binary_name: str) -> Optional[str]:
+        import shutil
+
         candidates = [
             Path(os.environ.get("PROGRAMFILES", "C:\\Program Files")) / "Google" / "Chrome" / "Application" / binary_name,
             Path(os.environ.get("PROGRAMFILES(X86)", "C:\\Program Files (x86)")) / "Google" / "Chrome" / "Application" / binary_name,
@@ -429,6 +431,17 @@ class FlowStateManager:
         for c in candidates:
             if c.exists():
                 return str(c)
+
+        stem = binary_name.lower().replace(".exe", "")
+        which_names = (
+            ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"]
+            if "chrome" in stem
+            else ["microsoft-edge", "microsoft-edge-stable", "msedge"]
+        )
+        for name in which_names:
+            found = shutil.which(name)
+            if found:
+                return found
         return None
 
     # =========================================================================

@@ -25,7 +25,8 @@ import tempfile
 from pathlib import Path
 from datetime import datetime
 
-import google.generativeai as genai
+from google import genai
+from google.genai import types as genai_types
 
 
 def _get_api_key() -> str:
@@ -34,9 +35,27 @@ def _get_api_key() -> str:
         return json.load(f)["gemini_api_key"]
 
 
+class _GenAIModelAdapter:
+    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash"):
+        self._client = genai.Client(api_key=api_key)
+        self._model = model_name
+
+    def generate_content(self, contents):
+        if isinstance(contents, list):
+            normalized = []
+            for item in contents:
+                if isinstance(item, dict) and "mime_type" in item and "data" in item:
+                    normalized.append(
+                        genai_types.Part.from_bytes(data=item["data"], mime_type=item["mime_type"])
+                    )
+                else:
+                    normalized.append(item)
+            contents = normalized
+        return self._client.models.generate_content(model=self._model, contents=contents)
+
+
 def _gemini_client():
-    genai.configure(api_key=_get_api_key())
-    return genai.GenerativeModel("gemini-2.5-flash")
+    return _GenAIModelAdapter(_get_api_key(), "gemini-2.5-flash")
 
 
 def _detect_type(path: Path) -> str:

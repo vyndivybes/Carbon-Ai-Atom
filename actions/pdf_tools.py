@@ -406,20 +406,13 @@ def synthesize_deep_report(goal_or_topic: str, title: str, research_notes: str =
     if not api_key:
         return ""
 
-    import google.generativeai as genai
-    genai.configure(api_key=api_key)
-
-    model_names = ["gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"]
-    model = None
-    for name in model_names:
-        try:
-            model = genai.GenerativeModel(name)
-            break
-        except Exception:
-            continue
-
-    if not model:
+    from google import genai
+    try:
+        client = genai.Client(api_key=api_key)
+    except Exception:
         return ""
+
+    model_names = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]
 
     print(f"[PDF Tools] [*] Synthesizing exhaustive research monograph on: {title}...")
 
@@ -497,8 +490,15 @@ Write substantial, deeply technical paragraphs under every subsection. Ensure al
     for idx, prompt_text in enumerate(prompts):
         try:
             t0 = time.time()
-            resp = model.generate_content(prompt_text)
-            if resp.text:
+            resp = None
+            for name in model_names:
+                try:
+                    resp = client.models.generate_content(model=name, contents=prompt_text)
+                    if resp and resp.text:
+                        break
+                except Exception:
+                    continue
+            if resp and resp.text:
                 parts.append(resp.text)
                 print(f"[PDF Tools] [+] Monograph Part {idx+1} generated in {time.time()-t0:.1f}s ({len(resp.text.split())} words)")
         except Exception as e:

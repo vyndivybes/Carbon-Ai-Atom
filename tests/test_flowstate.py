@@ -37,23 +37,27 @@ def test_flowstate_manager_lifecycle(tmp_path: Path):
     manager.storage_file = tmp_path / "flowstate_test.json"
     manager._ensure_storage()
 
+    demo_ws = tmp_path / "demo_workspace"
+    demo_ws.mkdir()
+
     # 1. Snapshot creation
     with patch.object(manager, "extract_chrome_tabs", return_value=["https://github.com/project"]):
         with patch.object(manager, "extract_edge_tabs", return_value=[]):
-            with patch.object(manager, "extract_vscode_workspaces", return_value=["D:\\code\\demo"]):
+            with patch.object(manager, "extract_vscode_workspaces", return_value=[str(demo_ws)]):
                 res = manager.snapshot_workspace("Alpha Workspace")
                 assert res["success"] is True
                 assert res["name"] == "Alpha Workspace"
                 assert res["chrome_tabs_count"] == 1
-                assert "D:\\code\\demo" in res["vscode_workspaces"]
+                assert str(demo_ws) in res["vscode_workspaces"]
 
     # 2. List workspaces
     ws_list = manager.list_workspaces()
     assert len(ws_list) == 1
     assert ws_list[0]["name"] == "Alpha Workspace"
 
-    # 3. Restore workspace (mocking subprocess.Popen)
-    with patch("subprocess.Popen") as mock_popen:
+    # 3. Restore workspace (mocking subprocess.Popen & browser lookup)
+    with patch.object(manager, "_find_browser_exe", return_value="/usr/bin/google-chrome"), \
+         patch("subprocess.Popen") as mock_popen:
         restored = manager.restore_workspace("Alpha Workspace")
         assert restored["success"] is True
         assert restored["name"] == "Alpha Workspace"

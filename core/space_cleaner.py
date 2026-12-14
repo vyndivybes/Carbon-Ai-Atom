@@ -824,9 +824,14 @@ class SpaceCleanerEngine:
         Skips locked/in-use files gracefully and returns exact freed bytes.
         """
         t0 = time.perf_counter()
-        target_drive = drive_path or self.current_drive or self.get_root_drive_path()
+        target_drive = (
+            drive_path
+            or (self.last_scan_report.drive if self.last_scan_report else None)
+            or self.current_drive
+            or self.get_root_drive_path()
+        )
 
-        if not self.last_scan_report or self.last_scan_report.drive != target_drive:
+        if not self.last_scan_report or (drive_path and self.last_scan_report.drive != drive_path):
             self.scan_storage(drive_path=target_drive)
 
         report = self.last_scan_report

@@ -148,30 +148,42 @@ class NetSentinel:
         # B. Linux (native /proc/net/route or ip route)
         elif sys.platform.startswith("linux"):
             # Method 1: /proc/net/route (0ms, no child process)
+            route_found = False
             try:
-                if os.path.exists("/proc/net/route"):
+                route_file = Path("/proc/net/route")
+                if route_file.exists():
                     import struct
-                    with open("/proc/net/route", "r") as f:
-                        for line in f.readlines()[1:]:
-                            fields = line.strip().split()
-                            if len(fields) >= 3 and fields[1] == "00000000":
-                                gw_hex = fields[2]
-                                gw_ip = socket.inet_ntoa(struct.pack("<L", int(gw_hex, 16)))
-                                if gw_ip and gw_ip != "0.0.0.0":
-                                    gateway_ip = gw_ip
-                                    break
+                    lines = route_file.read_text(encoding="utf-8", errors="ignore").splitlines()
+                    for line in lines[1:]:
+                        fields = line.strip().split()
+                        if len(fields) >= 3 and fields[1] == "00000000":
+                            gw_hex = fields[2]
+                            gw_ip = socket.inet_ntoa(struct.pack("<L", int(gw_hex, 16)))
+                            if gw_ip and gw_ip != "0.0.0.0":
+                                gateway_ip = gw_ip
+                                route_found = True
+                                break
             except Exception:
                 pass
 
             # Method 2: ip route show default
-            if gateway_ip == "192.168.1.1":
+            if not route_found:
                 try:
                     out = subprocess.check_output(["ip", "-4", "route", "show", "default"], text=True, stderr=subprocess.DEVNULL)
                     m = re.search(r"via\s+([0-9.]+)", out)
                     if m:
                         gateway_ip = m.group(1).strip()
+                        route_found = True
                 except Exception:
                     pass
+            if not route_found and host_ip != "127.0.0.1":
+                gateway_ip = f"{subnet_prefix}1"
+            return {
+                "host_ip": host_ip,
+                "gateway_ip": gateway_ip,
+                "subnet_prefix": subnet_prefix,
+                "hostname": socket.gethostname(),
+            }
 
         # C. macOS / Darwin (route -n get default or netstat)
         elif sys.platform == "darwin":

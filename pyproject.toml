@@ -1,0 +1,98 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "carbon-ai-atom"
+# Keep in sync with FileVersion in version.txt (PyInstaller version resource).
+version = "1.0.0"
+description = "Carbon AI Atom - autonomous, multimodal desktop AI assistant"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { file = "LICENSE" }
+
+# Core runtime: needed to boot the app on any OS.
+dependencies = [
+    "google-genai>=1.0",
+    "PyQt6>=6.5",
+    "PyQt6-WebEngine>=6.5",
+    "requests>=2.31",
+    "numpy>=1.26",
+    "pillow>=10.0",
+    "psutil>=5.9",
+    "cryptography>=41.0",
+    "pyperclip>=1.8",
+    "pyautogui>=0.9.54",
+    "mss>=9.0",
+    "send2trash>=1.8",
+]
+
+[project.optional-dependencies]
+# Live voice / audio I/O
+voice = [
+    "sounddevice>=0.4.6",
+    "pyaudio>=0.2.13",
+    "edge-tts>=6.1",
+    "pydub>=0.25",
+]
+# Camera, gestures, screen vision
+vision = [
+    "opencv-python>=4.8",
+    "mediapipe>=0.10",
+]
+# Word / Excel / PowerPoint / PDF tooling
+office = [
+    "openpyxl>=3.1",
+    "python-pptx>=0.6.21",
+    "python-docx>=1.0",
+    "reportlab>=4.0",
+    "pdfplumber>=0.10",
+    "PyPDF2>=3.0",
+    "pandas>=2.0",
+    "matplotlib>=3.8",
+]
+# Web search, browser automation, media/integrations
+web = [
+    "beautifulsoup4>=4.12",
+    "ddgs>=9.0",
+    "playwright>=1.40",
+    "youtube-transcript-api>=0.6",
+    "instagrapi>=2.0",
+    "discord.py>=2.3",
+    "speedtest-cli>=2.1",
+    "pyfiglet>=1.0",
+]
+# Carbon Connect gateway, dashboard, smart home
+connect = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "python-multipart>=0.0.9",
+    "qrcode[pil]>=7.4",
+    "zeroconf>=0.131",
+    "python-kasa>=0.6",
+]
+# Windows-only desktop orchestration (no-ops on other platforms)
+windows = [
+    "pywin32>=306; sys_platform == 'win32'",
+    "comtypes>=1.2; sys_platform == 'win32'",
+    "pycaw>=20230407; sys_platform == 'win32'",
+    "pywinauto>=0.6.8; sys_platform == 'win32'",
+    "pygetwindow>=0.0.9; sys_platform == 'win32'",
+    "win10toast>=0.9; sys_platform == 'win32'",
+    "wmi>=1.5; sys_platform == 'win32'",
+    "screen-brightness-control>=0.20; sys_platform == 'win32'",
+]
+all = [
+    "carbon-ai-atom[voice,vision,office,web,connect,windows]",
+]
+dev = [
+    "pytest>=8.0",
+    "pyinstaller>=6.0",
+]
+
+[tool.setuptools]
+# The app is run from a source checkout (python main.py); no package discovery.
+py-modules = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
